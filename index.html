@@ -4,9 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Push/Pull" />
   <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <title>Aesthetic Push / Pull Logger</title>
   <style>
     /* =========================================================================
@@ -29,6 +33,7 @@
       --indigo: #6366f1;
       --indigo-bright: #818cf8;
       --indigo-bg: rgba(99, 102, 241, 0.15);
+      --indigo-border: rgba(99, 102, 241, 0.38);
       --amber: #f59e0b;
       --rose: #f43f5e;
       --rose-bg: rgba(244, 63, 94, 0.14);
@@ -83,6 +88,10 @@
       padding: max(var(--safe-top), 12px) 12px calc(138px + var(--safe-bottom));
     }
 
+    .app-shell.no-timer {
+      padding-bottom: calc(32px + var(--safe-bottom));
+    }
+
     .top-header {
       display: flex;
       align-items: center;
@@ -91,9 +100,26 @@
       gap: 8px;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--card);
+    }
+
     .brand h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #ffffff;
@@ -102,7 +128,7 @@
     .brand-sub {
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .saved-pill {
@@ -133,16 +159,16 @@
       box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
     }
 
-    /* Top Navigation Tabs: Push | Pull | History */
+    /* Top Navigation Tabs: Home | Push | Pull | History */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       padding: 4px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       position: sticky;
       top: max(var(--safe-top), 8px);
       z-index: 25;
@@ -151,9 +177,9 @@
     }
 
     .nav-tab {
-      padding: 10px 6px;
+      padding: 9px 4px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
       transition: background 0.18s, color 0.18s, transform 0.12s;
@@ -170,10 +196,370 @@
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
     }
 
+    .nav-tab.active.home-active {
+      background: #f4f4f5;
+      color: #09090b;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.16);
+    }
+
+    .nav-tab.active.pull-active,
     .nav-tab.active.history-active {
       background: var(--indigo);
       color: #ffffff;
       box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+    }
+
+    /* =========================================================================
+       2B. HOME DASHBOARD SCREEN
+       ========================================================================= */
+    .home-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 18px 16px 16px;
+      border: 1px solid var(--emerald-border);
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0) 60%),
+        linear-gradient(160deg, #16181f 0%, #111216 100%);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-card.pull-theme {
+      border-color: var(--indigo-border);
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(99, 102, 241, 0.25) 0%, rgba(99, 102, 241, 0) 60%),
+        linear-gradient(160deg, #161722 0%, #111216 100%);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+      border: 1px solid var(--emerald-border);
+      margin-bottom: 10px;
+    }
+
+    .hero-card.pull-theme .hero-eyebrow {
+      background: var(--indigo-bg);
+      color: var(--indigo-bright);
+      border-color: var(--indigo-border);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: dotPulse 1.6s infinite ease-in-out;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+
+    .hero-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .hero-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .hero-chip.up {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .hero-progress-wrap {
+      margin-top: 12px;
+    }
+
+    .hero-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .hero-cta {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: var(--emerald);
+      color: #052e16;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.32);
+      transition: transform 0.12s;
+    }
+
+    .hero-card.pull-theme .hero-cta {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.34);
+    }
+
+    .hero-cta:active {
+      transform: scale(0.98);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px -4px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .section-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald-bright);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .split-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .split-card:active {
+      transform: scale(0.97);
+    }
+
+    .split-card.push-card {
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .split-card.pull-card {
+      border-color: rgba(99, 102, 241, 0.28);
+    }
+
+    .split-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .split-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 6px 0 2px;
+    }
+
+    .split-muscles {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .split-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .split-foot .ready-tag {
+      color: var(--emerald-bright);
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .stat-value.emerald {
+      color: var(--emerald-bright);
+    }
+
+    .stat-label {
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+
+    .home-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .up-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .up-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .up-item:active {
+      background: var(--elevated);
+    }
+
+    .up-item-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .up-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .recent-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .recent-row:first-child {
+      padding-top: 2px;
+    }
+
+    .recent-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .install-tip {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .install-tip strong {
+      color: var(--text);
+    }
+
+    .install-dismiss {
+      font-size: 15px;
+      line-height: 1;
+      color: var(--text-dim);
+      padding: 2px 4px;
+      flex-shrink: 0;
     }
 
     /* Progress & RIR Legend Bar */
@@ -919,13 +1305,16 @@
 </head>
 <body>
 
-  <div class="app-shell">
+  <div id="app-shell" class="app-shell">
     <!-- Top Header -->
     <header class="top-header">
-      <div class="brand">
-        <h1>Aesthetic Push / Pull</h1>
-        <div class="brand-sub">Double Progression • kg • Offline</div>
-      </div>
+      <button class="brand" onclick="switchTab('home')" aria-label="Go to Home">
+        <img class="brand-icon" src="./icon-180.png" alt="Push/Pull" onerror="this.style.display='none'" />
+        <div>
+          <h1>Push / Pull</h1>
+          <div class="brand-sub">Double Progression • kg • Offline</div>
+        </div>
+      </button>
       <div id="saved-indicator" class="saved-pill">
         <span class="saved-dot"></span>
         <span id="saved-text">Saved</span>
@@ -934,7 +1323,8 @@
 
     <!-- Top Navigation Tabs -->
     <nav class="nav-tabs" aria-label="Primary Navigation">
-      <button id="tab-push" class="nav-tab active" onclick="switchTab('push')">Push</button>
+      <button id="tab-home" class="nav-tab active home-active" onclick="switchTab('home')">Home</button>
+      <button id="tab-push" class="nav-tab" onclick="switchTab('push')">Push</button>
       <button id="tab-pull" class="nav-tab" onclick="switchTab('pull')">Pull</button>
       <button id="tab-history" class="nav-tab" onclick="switchTab('history')">History</button>
     </nav>
@@ -944,7 +1334,7 @@
   </div>
 
   <!-- Floating Rest Timer Bar -->
-  <div id="timer-dock" class="timer-dock">
+  <div id="timer-dock" class="timer-dock hidden">
     <div id="timer-bar" class="timer-bar"></div>
   </div>
 
@@ -995,6 +1385,17 @@
       ]
     };
 
+    const DAY_INFO = {
+      push: {
+        title: 'Push Day',
+        short: 'Delts, Chest, Triceps & Core'
+      },
+      pull: {
+        title: 'Pull Day',
+        short: 'Lats, Upper Back, Biceps & Forearms'
+      }
+    };
+
     const RIR_OPTIONS = ['-', '0', '1', '2', '3', '4+'];
     const STORAGE_KEY = 'aesthetic_pp_offline_v2';
 
@@ -1027,9 +1428,10 @@
       });
 
       return {
-        activeTab: 'push',
+        activeTab: 'home',
         autoTimer: true,
         defaultRest: 90,
+        hideInstallTip: false,
         drafts: {
           push: createEmptyDraft('push'),
           pull: createEmptyDraft('pull')
@@ -1083,6 +1485,18 @@
           });
         });
 
+        // Open to Home screen on fresh launch unless mid-workout on Push/Pull
+        const validTabs = ['home', 'push', 'pull', 'history'];
+        if (!validTabs.includes(merged.activeTab)) {
+          merged.activeTab = 'home';
+        } else if (merged.activeTab === 'push' || merged.activeTab === 'pull') {
+          const d = merged.drafts[merged.activeTab];
+          const hasActivity = ROUTINES[merged.activeTab].some(ex =>
+            d.exercises[ex.id].sets.some(s => s.done || s.weight !== '' || s.reps !== '')
+          );
+          if (!hasActivity) merged.activeTab = 'home';
+        }
+
         return merged;
       } catch (err) {
         console.error('State load error:', err);
@@ -1114,7 +1528,7 @@
     }
 
     /*************************************************************************
-     * 3. DOUBLE PROGRESSION HELPERS (8-Rep Trigger)
+     * 3. DOUBLE PROGRESSION & HOME DASHBOARD HELPERS
      *************************************************************************/
     function getGoalReps(exId) {
       const g = parseInt(state.repTargets[exId], 10);
@@ -1131,6 +1545,92 @@
       const sets = state.drafts[day].exercises[exId].sets;
       const goal = getGoalReps(exId);
       return sets.some(s => parseInt(s.reps, 10) >= goal);
+    }
+
+    function getDayProgress(day) {
+      let done = 0;
+      let total = 0;
+      let started = false;
+      ROUTINES[day].forEach(ex => {
+        const sets = state.drafts[day].exercises[ex.id].sets;
+        total += sets.length;
+        sets.forEach(s => {
+          if (s.done) done += 1;
+          if (s.done || s.weight !== '' || s.reps !== '') started = true;
+        });
+      });
+      return { done, total, started };
+    }
+
+    function getReadyToUpList(dayFilter = null) {
+      const days = dayFilter ? [dayFilter] : ['push', 'pull'];
+      const list = [];
+      days.forEach(day => {
+        ROUTINES[day].forEach(ex => {
+          if (prevHitGoal(ex.id)) {
+            const prevSets = state.previous[ex.id] || [];
+            const goal = getGoalReps(ex.id);
+            const best = prevSets.reduce((acc, s) => {
+              const r = parseInt(s.reps, 10) || 0;
+              return r >= (parseInt(acc?.reps, 10) || 0) ? s : acc;
+            }, null);
+            list.push({
+              day,
+              id: ex.id,
+              name: ex.name,
+              tag: ex.tag,
+              goal,
+              bestWeight: best?.weight || '0',
+              bestReps: best?.reps || '0'
+            });
+          }
+        });
+      });
+      return list;
+    }
+
+    function getLastTrained(day) {
+      const found = state.history.find(h => h.day === day);
+      if (!found) return null;
+      return new Date(found.date);
+    }
+
+    function formatRelativeDate(dateObj) {
+      if (!dateObj) return 'Not yet logged';
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startThen = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffDays = Math.round((startToday - startThen) / 86400000);
+      if (diffDays <= 0) return 'Today';
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 7) return `${diffDays}d ago`;
+      return dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function getRecommendedDay() {
+      const pushProg = getDayProgress('push');
+      const pullProg = getDayProgress('pull');
+      if (pushProg.started && !pullProg.started) return { day: 'push', inProgress: true };
+      if (pullProg.started && !pushProg.started) return { day: 'pull', inProgress: true };
+      if (pushProg.started && pullProg.started) {
+        const pushTime = state.drafts.push.startedAt || 0;
+        const pullTime = state.drafts.pull.startedAt || 0;
+        return { day: pushTime >= pullTime ? 'push' : 'pull', inProgress: true };
+      }
+      if (state.history.length > 0) {
+        return { day: state.history[0].day === 'push' ? 'pull' : 'push', inProgress: false };
+      }
+      return { day: 'push', inProgress: false };
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function dismissInstallTip() {
+      state.hideInstallTip = true;
+      saveState();
+      render();
     }
 
     /*************************************************************************
@@ -1241,17 +1741,6 @@
       });
     }
 
-    function getDayProgress(day) {
-      let done = 0;
-      let total = 0;
-      ROUTINES[day].forEach(ex => {
-        const sets = state.drafts[day].exercises[ex.id].sets;
-        total += sets.length;
-        done += sets.filter(s => s.done).length;
-      });
-      return { done, total };
-    }
-
     function promptFinishWorkout(day) {
       const { done, total } = getDayProgress(day);
       if (done === 0) {
@@ -1320,9 +1809,11 @@
       });
 
       draft.startedAt = null;
+      state.activeTab = 'home';
       resetTimer();
       saveState();
       render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
       showToast(`${day === 'push' ? 'Push' : 'Pull'} Day archived!`);
     }
 
@@ -1332,6 +1823,11 @@
     function toggleHistoryItem(id) {
       state.expandedHistory[id] = !state.expandedHistory[id];
       render();
+    }
+
+    function openHistorySession(id) {
+      state.expandedHistory[id] = true;
+      switchTab('history');
     }
 
     function promptDeleteHistory(id) {
@@ -1548,6 +2044,194 @@
     /*************************************************************************
      * 8. RENDERING
      *************************************************************************/
+    function renderHomeView() {
+      const rec = getRecommendedDay();
+      const recDay = rec.day;
+      const recInfo = DAY_INFO[recDay];
+      const recProg = getDayProgress(recDay);
+      const recPct = recProg.total > 0 ? Math.round((recProg.done / recProg.total) * 100) : 0;
+      const recUpCount = getReadyToUpList(recDay).length;
+
+      const pushProg = getDayProgress('push');
+      const pullProg = getDayProgress('pull');
+      const pushUpCount = getReadyToUpList('push').length;
+      const pullUpCount = getReadyToUpList('pull').length;
+      const pushLast = formatRelativeDate(getLastTrained('push'));
+      const pullLast = formatRelativeDate(getLastTrained('pull'));
+
+      const totalSessions = state.history.length;
+      const weekAgo = Date.now() - 7 * 86400000;
+      const thisWeek = state.history.filter(h => new Date(h.date).getTime() >= weekAgo).length;
+      const totalSets = state.history.reduce((sum, h) => sum + (h.totalSets || 0), 0);
+
+      const allReadyUp = getReadyToUpList();
+
+      const heroHtml = `
+        <section class="hero-card ${recDay === 'pull' ? 'pull-theme' : ''}">
+          <div class="hero-eyebrow">
+            ${rec.inProgress ? '<span class="live-dot"></span> In Progress' : (state.history.length > 0 ? 'Up Next • Recommended' : 'Ready to Train')}
+          </div>
+          <h2 class="hero-title">${recInfo.title}</h2>
+          <p class="hero-sub">${recInfo.short}</p>
+
+          <div class="hero-meta-row">
+            <span class="hero-chip">${ROUTINES[recDay].length} exercises</span>
+            <span class="hero-chip">${recProg.total} working sets</span>
+            ${recUpCount > 0 ? `<span class="hero-chip up">↑ ${recUpCount} ready to up kg</span>` : ''}
+          </div>
+
+          ${rec.inProgress ? `
+            <div class="hero-progress-wrap">
+              <div class="hero-progress-label">
+                <span>Session progress</span>
+                <span>${recProg.done} / ${recProg.total} sets (${recPct}%)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${recPct}%"></div>
+              </div>
+            </div>
+          ` : ''}
+
+          <button class="hero-cta" onclick="switchTab('${recDay}')">
+            <span>${rec.inProgress ? `Resume ${recInfo.title}` : `Start ${recInfo.title}`}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </section>
+      `;
+
+      const splitHtml = `
+        <div class="section-heading">
+          <h2>Your Split</h2>
+        </div>
+        <div class="split-grid">
+          <button class="split-card push-card" onclick="switchTab('push')">
+            <div>
+              <div class="split-top">
+                <span class="day-badge push">Push</span>
+                <span style="font-size:11px;font-weight:700;color:var(--text-dim);">${pushProg.total} sets</span>
+              </div>
+              <div class="split-name">Push Day</div>
+              <div class="split-muscles">Delts, Chest, Triceps, Abs &amp; Core</div>
+            </div>
+            <div class="split-foot">
+              <span>${pushProg.started ? `${pushProg.done}/${pushProg.total} done` : pushLast}</span>
+              ${pushUpCount > 0 ? `<span class="ready-tag">↑${pushUpCount}</span>` : ''}
+            </div>
+          </button>
+
+          <button class="split-card pull-card" onclick="switchTab('pull')">
+            <div>
+              <div class="split-top">
+                <span class="day-badge pull">Pull</span>
+                <span style="font-size:11px;font-weight:700;color:var(--text-dim);">${pullProg.total} sets</span>
+              </div>
+              <div class="split-name">Pull Day</div>
+              <div class="split-muscles">Lats, Traps, Rear Delts, Biceps &amp; Arms</div>
+            </div>
+            <div class="split-foot">
+              <span>${pullProg.started ? `${pullProg.done}/${pullProg.total} done` : pullLast}</span>
+              ${pullUpCount > 0 ? `<span class="ready-tag">↑${pullUpCount}</span>` : ''}
+            </div>
+          </button>
+        </div>
+      `;
+
+      const statsHtml = `
+        <div class="section-heading">
+          <h2>Overview</h2>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-value">${totalSessions}</div>
+            <div class="stat-label">Sessions</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value emerald">${thisWeek}</div>
+            <div class="stat-label">Last 7 Days</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value">${totalSets}</div>
+            <div class="stat-label">Sets Logged</div>
+          </div>
+        </div>
+      `;
+
+      const readyUpHtml = allReadyUp.length > 0 ? `
+        <div class="section-heading">
+          <h2>Ready to Up Weight</h2>
+          <span class="up-weight-badge">↑ ${allReadyUp.length} READY</span>
+        </div>
+        <div class="home-panel">
+          <div class="up-list">
+            ${allReadyUp.slice(0, 5).map(item => `
+              <button class="up-item" onclick="switchTab('${item.day}')">
+                <div>
+                  <div class="up-item-name">${esc(item.name)}</div>
+                  <div class="up-item-sub">Hit ${esc(item.bestWeight)}kg × ${esc(item.bestReps)} (Goal: ${item.goal}+)</div>
+                </div>
+                <span class="day-badge ${item.day}">${item.day}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const recentHtml = `
+        <div class="section-heading">
+          <h2>Recent Workouts</h2>
+          ${state.history.length > 0 ? `<button class="section-link" onclick="switchTab('history')">View all →</button>` : ''}
+        </div>
+        <div class="home-panel">
+          ${state.history.length === 0 ? `
+            <div style="text-align:center;padding:12px 6px;">
+              <div style="font-size:13px;font-weight:700;color:var(--text);">No workouts logged yet</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Finish your first Push or Pull session to start tracking progression.</div>
+            </div>
+          ` : state.history.slice(0, 3).map(item => {
+            const d = new Date(item.date);
+            const dateStr = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+            return `
+              <button class="recent-row" onclick="openHistorySession('${item.id}')">
+                <div>
+                  <div style="display:flex;align-items:center;gap:7px;">
+                    <span class="day-badge ${item.day}">${item.day === 'push' ? 'Push' : 'Pull'}</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--text);">${dateStr}</span>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${item.totalSets} sets • ${item.durationMin || 45} min</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2.2">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const installTipHtml = (!isStandaloneMode() && !state.hideInstallTip) ? `
+        <div class="install-tip">
+          <div>
+            <strong>Add to Home Screen:</strong> Tap <strong>Share → Add to Home Screen</strong> in Safari (or <strong>⋮ → Add to Home screen</strong> in Chrome) for the full-screen app icon &amp; offline mode.
+          </div>
+          <button class="install-dismiss" onclick="dismissInstallTip()" aria-label="Dismiss tip">×</button>
+        </div>
+      ` : '';
+
+      return `
+        <div class="home-stack">
+          ${heroHtml}
+          ${splitHtml}
+          ${statsHtml}
+          ${readyUpHtml}
+          ${recentHtml}
+          ${installTipHtml}
+        </div>
+      `;
+    }
+
     function renderWorkoutView(day) {
       const routine = ROUTINES[day];
       const { done, total } = getDayProgress(day);
@@ -1773,13 +2457,18 @@
     }
 
     function renderTimer() {
+      const shell = document.getElementById('app-shell');
       const dock = document.getElementById('timer-dock');
       const bar = document.getElementById('timer-bar');
-      if (state.activeTab === 'history') {
+      const showTimer = state.activeTab === 'push' || state.activeTab === 'pull' || timer.running;
+
+      if (!showTimer) {
         dock.classList.add('hidden');
+        shell.classList.add('no-timer');
         return;
       }
       dock.classList.remove('hidden');
+      shell.classList.remove('no-timer');
 
       const presets = [
         { label: '60s', sec: 60 },
@@ -1812,22 +2501,33 @@
     }
 
     function render() {
+      const tabHome = document.getElementById('tab-home');
       const tabPush = document.getElementById('tab-push');
       const tabPull = document.getElementById('tab-pull');
       const tabHist = document.getElementById('tab-history');
 
+      tabHome.className = `nav-tab ${state.activeTab === 'home' ? 'active home-active' : ''}`;
       tabPush.className = `nav-tab ${state.activeTab === 'push' ? 'active' : ''}`;
-      tabPull.className = `nav-tab ${state.activeTab === 'pull' ? 'active' : ''}`;
+      tabPull.className = `nav-tab ${state.activeTab === 'pull' ? 'active pull-active' : ''}`;
       tabHist.className = `nav-tab ${state.activeTab === 'history' ? 'active history-active' : ''}`;
 
       const main = document.getElementById('main-view');
-      if (state.activeTab === 'history') {
+      if (state.activeTab === 'home') {
+        main.innerHTML = renderHomeView();
+      } else if (state.activeTab === 'history') {
         main.innerHTML = renderHistoryView();
       } else {
         main.innerHTML = renderWorkoutView(state.activeTab);
       }
 
       renderTimer();
+    }
+
+    // Register Service Worker for true offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
     // Initial render
