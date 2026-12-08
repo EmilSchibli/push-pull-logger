@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>Aesthetic Push / Pull Logger</title>
+  <title>Aesthetic Push / Pull &amp; RS Logger</title>
   <style>
     /* =========================================================================
        1. DESIGN TOKENS & RESET (100% Offline, iPhone-First Dark Mode)
@@ -35,6 +35,9 @@
       --indigo-bg: rgba(99, 102, 241, 0.15);
       --indigo-border: rgba(99, 102, 241, 0.38);
       --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.38);
       --rose: #f43f5e;
       --rose-bg: rgba(244, 63, 94, 0.14);
       --radius-sm: 8px;
@@ -159,11 +162,11 @@
       box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
     }
 
-    /* Top Navigation Tabs: Home | Push | Pull | History */
+    /* Top Navigation Tabs: Home | Push | Pull | Military | History */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       padding: 4px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -177,13 +180,14 @@
     }
 
     .nav-tab {
-      padding: 9px 4px;
+      padding: 9px 2px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-muted);
       transition: background 0.18s, color 0.18s, transform 0.12s;
       text-align: center;
+      white-space: nowrap;
     }
 
     .nav-tab:active {
@@ -207,6 +211,12 @@
       background: var(--indigo);
       color: #ffffff;
       box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+    }
+
+    .nav-tab.active.military-active {
+      background: var(--amber);
+      color: #1c1917;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.34);
     }
 
     /* =========================================================================
@@ -237,6 +247,13 @@
         linear-gradient(160deg, #161722 0%, #111216 100%);
     }
 
+    .hero-card.military-theme {
+      border-color: var(--amber-border);
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0) 60%),
+        linear-gradient(160deg, #1c1915 0%, #111216 100%);
+    }
+
     .hero-eyebrow {
       display: inline-flex;
       align-items: center;
@@ -259,6 +276,12 @@
       border-color: var(--indigo-border);
     }
 
+    .hero-card.military-theme .hero-eyebrow {
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+      border-color: var(--amber-border);
+    }
+
     .live-dot {
       width: 6px;
       height: 6px;
@@ -274,7 +297,7 @@
 
     .hero-title {
       margin: 0;
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       letter-spacing: -0.025em;
       color: #ffffff;
@@ -308,6 +331,12 @@
       background: var(--emerald-bg);
       border-color: var(--emerald-border);
       color: var(--emerald-bright);
+    }
+
+    .hero-chip.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
     }
 
     .hero-progress-wrap {
@@ -346,7 +375,33 @@
       box-shadow: 0 6px 20px rgba(99, 102, 241, 0.34);
     }
 
+    .hero-card.military-theme .hero-cta {
+      background: var(--amber);
+      color: #1c1917;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
+    }
+
     .hero-cta:active {
+      transform: scale(0.98);
+    }
+
+    .rs-home-banner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--amber-border);
+      background:
+        radial-gradient(100% 100% at 100% 0%, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0) 65%),
+        var(--card);
+      text-align: left;
+      transition: transform 0.12s;
+    }
+
+    .rs-home-banner:active {
       transform: scale(0.98);
     }
 
@@ -465,6 +520,10 @@
       color: var(--emerald-bright);
     }
 
+    .stat-value.amber {
+      color: var(--amber-bright);
+    }
+
     .stat-label {
       margin-top: 4px;
       font-size: 10px;
@@ -562,6 +621,478 @@
       flex-shrink: 0;
     }
 
+    /* =========================================================================
+       2C. MILITARY TRAINING (SWISS ARMY RS / FTA) VIEW
+       ========================================================================= */
+    .mil-subtabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .mil-subtab {
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .mil-subtab.active {
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+      border: 1px solid var(--amber-border);
+    }
+
+    .trainer-card {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .trainer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .trainer-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .trainer-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .big-clock-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .big-clock-wrap.phase-open {
+      border-color: var(--emerald-border);
+    }
+
+    .big-clock-wrap.phase-eyes {
+      border-color: var(--amber-border);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.14) inset;
+    }
+
+    .big-clock-wrap.phase-head {
+      border-color: rgba(244, 63, 94, 0.5);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.14) inset;
+    }
+
+    .phase-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--elevated);
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .phase-banner.open {
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+    }
+
+    .phase-banner.eyes {
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+    }
+
+    .phase-banner.head {
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .big-clock {
+      font-size: 48px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .big-clock-sub {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .phase-timeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .phase-step {
+      padding: 7px 6px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .phase-step.hit {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .phase-step.active-step {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .leg-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .leg-btn {
+      padding: 10px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: border-color 0.15s;
+    }
+
+    .leg-btn.selected {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .leg-btn-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .leg-btn.selected .leg-btn-title {
+      color: var(--amber-bright);
+    }
+
+    .leg-btn-val {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .trainer-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .trainer-controls.triple {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+
+    .btn-amber {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--amber);
+      color: #1c1917;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-amber:active {
+      transform: scale(0.98);
+    }
+
+    .beat-pulse-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .foot-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      transition: transform 0.08s, background 0.08s, color 0.08s, border-color 0.08s;
+    }
+
+    .foot-pill.beat-on {
+      background: var(--amber);
+      border-color: var(--amber-bright);
+      color: #1c1917;
+      transform: scale(1.08);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    .rules-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .rules-box strong {
+      color: var(--text);
+    }
+
+    .fta-row {
+      display: grid;
+      grid-template-columns: 1fr 78px 50px;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .fta-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fta-hint {
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .fta-pts-pill {
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: var(--elevated);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fta-pts-pill.high {
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+    }
+
+    .fta-pts-pill.mid {
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+    }
+
+    .prep-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .prep-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prep-group-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .prep-freq {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+      white-space: nowrap;
+    }
+
+    .prep-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 8px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 7px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .prep-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .prep-item.done {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: var(--emerald-border);
+    }
+
+    .prep-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .prep-item.done .prep-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+    }
+
+    .prep-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .prep-item-rx {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber-bright);
+      margin-top: 2px;
+    }
+
+    .prep-item-cue {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .week-card {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .week-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .week-card.current-week {
+      border-color: var(--amber-border);
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .week-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .week-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .week-dates {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    .week-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .toggle-pill.on {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
     /* Progress & RIR Legend Bar */
     .summary-strip {
       background: var(--surface);
@@ -593,6 +1124,10 @@
       background: linear-gradient(90deg, var(--emerald), var(--emerald-bright));
       border-radius: 999px;
       transition: width 0.25s ease;
+    }
+
+    .progress-fill.amber {
+      background: linear-gradient(90deg, var(--amber), var(--amber-bright));
     }
 
     .rir-legend {
@@ -1045,6 +1580,11 @@
       color: var(--indigo-bright);
     }
 
+    .day-badge.military {
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+    }
+
     .history-meta {
       font-size: 11px;
       color: var(--text-muted);
@@ -1312,7 +1852,7 @@
         <img class="brand-icon" src="./icon-180.png" alt="Push/Pull" onerror="this.style.display='none'" />
         <div>
           <h1>Push / Pull</h1>
-          <div class="brand-sub">Double Progression • kg • Offline</div>
+          <div class="brand-sub">Double Progression • RS FTA • Offline</div>
         </div>
       </button>
       <div id="saved-indicator" class="saved-pill">
@@ -1326,6 +1866,7 @@
       <button id="tab-home" class="nav-tab active home-active" onclick="switchTab('home')">Home</button>
       <button id="tab-push" class="nav-tab" onclick="switchTab('push')">Push</button>
       <button id="tab-pull" class="nav-tab" onclick="switchTab('pull')">Pull</button>
+      <button id="tab-military" class="nav-tab" onclick="switchTab('military')">RS Prep</button>
       <button id="tab-history" class="nav-tab" onclick="switchTab('history')">History</button>
     </nav>
 
@@ -1356,7 +1897,7 @@
 
   <script>
     /*************************************************************************
-     * 1. EXACT WORKOUT SPLIT (15 Working Sets Each, kg units)
+     * 1. EXACT WORKOUT SPLIT & OFFICIAL SWISS ARMY FTA TABLES (BASPO)
      *************************************************************************/
     const ROUTINES = {
       push: [
@@ -1386,21 +1927,194 @@
     };
 
     const DAY_INFO = {
-      push: {
-        title: 'Push Day',
-        short: 'Delts, Chest, Triceps & Core'
-      },
-      pull: {
-        title: 'Pull Day',
-        short: 'Lats, Upper Back, Biceps & Forearms'
-      }
+      push: { title: 'Push Day', short: 'Delts, Chest, Triceps & Core' },
+      pull: { title: 'Pull Day', short: 'Lats, Upper Back, Biceps & Forearms' }
     };
+
+    // Official BASPO FTA 1–25 Point Tables
+    const FTA_TABLES = {
+      // Standweitsprung (meters) - 1.65m to 2.85m (+0.05m/pt)
+      jump: [
+        1.65, 1.70, 1.75, 1.80, 1.85, 1.90, 1.95, 2.00, 2.05, 2.10,
+        2.15, 2.20, 2.25, 2.30, 2.35, 2.40, 2.45, 2.50, 2.55, 2.60,
+        2.65, 2.70, 2.75, 2.80, 2.85
+      ],
+      // Medizinballstoss 2kg seated against wall (meters)
+      medball: [
+        4.10, 4.20, 4.30, 4.40, 4.50, 4.70, 4.90, 5.10, 5.30, 5.50,
+        5.70, 5.90, 6.10, 6.30, 6.50, 6.70, 6.90, 7.10, 7.30, 7.50,
+        7.70, 7.90, 8.10, 8.30, 8.50
+      ],
+      // Einbeinstand sum of Left + Right leg (seconds, max 60s/leg)
+      balance: [
+        11, 14, 17, 20, 23, 26, 29, 31, 33, 35,
+        37, 39, 41, 43, 45, 47, 49, 51, 54, 58,
+        64, 71, 79, 88, 100
+      ],
+      // Globaler Rumpfkrafttest - 60 BPM alternating-leg plank (seconds)
+      plank: [
+        5, 10, 15, 20, 25, 30, 40, 50, 60, 70,
+        80, 90, 100, 110, 120, 130, 145, 160, 175, 190,
+        210, 230, 250, 270, 290
+      ],
+      // Progressiver Ausdauerlauf - 20m Pendellauf (seconds)
+      run: [
+        60, 92, 125, 163, 202, 250, 298, 346, 396, 447,
+        478, 509, 538, 568, 598, 626, 654, 681, 708, 735,
+        773, 811, 847, 884, 930
+      ]
+    };
+
+    // High-ROI 1-Month CNS & Body Prep Program for Swiss Army FTA
+    const MILITARY_PREP_GROUPS = [
+      {
+        id: 'cns_power',
+        title: 'CNS Explosive Power (Jump & Medball)',
+        freq: '3× / week • Do FRESH first',
+        exercises: [
+          {
+            id: 'mil_broad_jump',
+            name: 'Max-Intent Broad Jumps (Standweitsprung)',
+            rx: '4 × 3 reps • 2.5 min full CNS rest',
+            cue: 'Violent arm swing back → snap forward-up, tuck knees in flight, stick landing leaning forward so heels never fall back.'
+          },
+          {
+            id: 'mil_medball_wall',
+            name: 'Seated Wall 2kg Medball Chest Pass',
+            rx: '4 × 4 reps • 2 min rest',
+            cue: 'Sit on bench, glutes & upper back pinned to wall (simulate foam ball behind shoulder blades). Push explosively at 40–45° angle.'
+          },
+          {
+            id: 'mil_plyo_pushup',
+            name: 'Explosive / Clapping Push-Ups',
+            rx: '3 × 5 reps • 2 min rest (stop before slowing)',
+            cue: 'Pure CNS rate-of-force-development for Medizinballstoss. Maximum bar/hand speed — zero grinding.'
+          },
+          {
+            id: 'mil_cmj_pogo',
+            name: 'Stiff-Ankle Pogos + Squat Jumps',
+            rx: '3 × 10s pogos + 3 × 4 jump squats',
+            cue: 'Minimise ground contact time to prime stretch-shortening cycle & reactive jump elasticity.'
+          }
+        ]
+      },
+      {
+        id: 'vestibular',
+        title: 'Vestibular & Balance CNS (Einbeinstand)',
+        freq: 'DAILY • 5–8 min • Zero fatigue',
+        exercises: [
+          {
+            id: 'mil_einbein_sim',
+            name: 'Official FTA Einbeinstand (L + R)',
+            rx: '2–3 rounds/day using timer above',
+            cue: 'Barefoot or flat shoes, standing knee slightly unlocked, big toe rooted, free foot at Kniekehle, hands clasped behind back.'
+          },
+          {
+            id: 'mil_head_nods',
+            name: 'Eyes-Closed Head-Tilt Adaptation',
+            rx: '2 × 20s / leg',
+            cue: 'On one leg with eyes closed, tilt head slowly back & return. Rapidly trains inner-ear vestibular stability for the 20s mark.'
+          },
+          {
+            id: 'mil_tripod',
+            name: 'Short-Foot Tripod Iso Holds',
+            rx: '2 × 25s / leg',
+            cue: 'Press big toe, pinky toe & heel into floor while lifting arch slightly — eliminates ankle wobble.'
+          }
+        ]
+      },
+      {
+        id: 'core_iso',
+        title: 'Isometric Core Endurance (Rumpfkrafttest)',
+        freq: '4× / week • After power work',
+        exercises: [
+          {
+            id: 'mil_plank_60',
+            name: 'FTA 60 BPM Alternating-Leg Plank',
+            rx: '2 sets using 60 BPM metronome above',
+            cue: 'Lock knees straight, lift foot only 2–5 cm (higher wastes energy), keep glutes squeezed & slight posterior pelvic tilt.'
+          },
+          {
+            id: 'mil_rkc_plank',
+            name: 'RKC Hardstyle Max-Tension Plank',
+            rx: '3 × 25–35s • 90s rest',
+            cue: 'Pull elbows toward toes & toes toward elbows at 100% tension. Makes regular FTA plank feel dramatically lighter.'
+          },
+          {
+            id: 'mil_hollow',
+            name: 'Hollow Body Hold (Anti-Extension)',
+            rx: '3 × 35–45s • 60s rest',
+            cue: 'Flatten lower back into floor so your lumbar never sags at minute 3+ of the test.'
+          }
+        ]
+      },
+      {
+        id: 'aerobic_shuttle',
+        title: 'VO2max & 20m Shuttle Economy (Ausdauerlauf)',
+        freq: '3× / week • Separate from heavy legs',
+        exercises: [
+          {
+            id: 'mil_4x4',
+            name: 'Norwegian 4×4 min VO2max Intervals',
+            rx: '4 × 4 min @ 85–95% HRmax • 3 min easy jog',
+            cue: 'Highest-ROI 4-week VO2max booster. Controlled hard pace — strong breathing, not an all-out 100m sprint.'
+          },
+          {
+            id: 'mil_shuttles',
+            name: '20m Pendellauf Turn Drills (8.5+ km/h)',
+            rx: '2 × 6 min progressive shuttles',
+            cue: 'Alternate which foot plants on the 20m line every turn so one quad doesn’t burn out early. Stay low into the pivot.'
+          },
+          {
+            id: 'mil_z2',
+            name: 'Zone 2 Aerobic Recovery Run',
+            rx: '30–40 min easy conversational pace',
+            cue: 'Builds capillary density and clears lactate without taxing your CNS.'
+          }
+        ]
+      }
+    ];
+
+    const PEAKING_WEEKS = [
+      {
+        num: 1,
+        label: 'Week 1: Baseline & Neural Wiring',
+        dates: 'Dec 8 – Dec 14',
+        start: '2026-12-08',
+        end: '2026-12-14',
+        desc: 'Test all 5 FTA disciplines to set real baselines. Daily Einbeinstand (eyes closed + head back), 3× CNS power primers, 3× plank/core, 2× intervals + 1× Z2.'
+      },
+      {
+        num: 2,
+        label: 'Week 2: Peak Overload',
+        dates: 'Dec 15 – Dec 21',
+        start: '2026-12-15',
+        end: '2026-12-21',
+        desc: 'Highest training load. Push 60 BPM plank past 3:00+, max-intent broad jumps & 2kg wall throws, 4×4 VO2max intervals + 20m turn practice.'
+      },
+      {
+        num: 3,
+        label: 'Week 3: Specificity & Full Mock FTA',
+        dates: 'Dec 22 – Dec 28',
+        start: '2026-12-22',
+        end: '2026-12-28',
+        desc: 'Run 1 full mock FTA in exact test order (Jump → Medball → Einbeinstand → Plank → 20m Shuttle) around Dec 26–27 to lock in pacing and target 90–100+ pts.'
+      },
+      {
+        num: 4,
+        label: 'Week 4: CNS Taper & Supercompensation',
+        dates: 'Dec 29 – Jan 5',
+        start: '2026-12-29',
+        end: '2027-01-05',
+        desc: 'Cut volume by 50%! No grinding sets or leg soreness after Jan 1. Keep short crisp primers (3 broad jumps, 3 medball passes, 1× short Einbeinstand). Full rest Jan 4–5, hydrate + carbs Jan 5 → peak CNS on Jan 6–7!'
+      }
+    ];
 
     const RIR_OPTIONS = ['-', '0', '1', '2', '3', '4+'];
     const STORAGE_KEY = 'aesthetic_pp_offline_v2';
 
     /*************************************************************************
-     * 2. BULLETPROOF LOCALSTORAGE STATE MANAGEMENT
+     * 2. BULLETPROOF LOCALSTORAGE STATE MANAGEMENT (With Persistent Timers)
      *************************************************************************/
     function createEmptyDraft(day) {
       const exercises = {};
@@ -1417,12 +2131,52 @@
       return { startedAt: null, exercises };
     }
 
+    function createDefaultMilitary() {
+      return {
+        subTab: 'einbein', // 'einbein' | 'plank' | 'prep' | 'score'
+        testDate: '2027-01-06',
+        voiceEnabled: true,
+        metronomeSound: true,
+        scores: {
+          jump: '',       // meters e.g. 2.50
+          medball: '',    // meters e.g. 7.10
+          balanceL: 0,    // seconds (max 60)
+          balanceR: 0,    // seconds (max 60)
+          plankSec: 0,    // seconds
+          runTime: ''     // mm:ss e.g. 11:30
+        },
+        // Live Einbeinstand session (persisted with wall-clock timestamp)
+        einbein: {
+          activeLeg: 'L', // 'L' | 'R'
+          running: false,
+          countdownEndAt: null,
+          startedAt: null,
+          elapsedMs: 0,
+          cue10Fired: false,
+          cue20Fired: false,
+          lastL: 0,
+          lastR: 0
+        },
+        // Live Plank 60 BPM session (persisted with wall-clock timestamp)
+        plank: {
+          running: false,
+          countdownEndAt: null,
+          startedAt: null,
+          elapsedMs: 0,
+          lastBeatSec: -1
+        },
+        // Daily checked prep exercises (resets cleanly per date key YYYY-MM-DD)
+        prepCheckedDate: new Date().toISOString().slice(0, 10),
+        prepChecked: {}
+      };
+    }
+
     function createDefaultState() {
       const repTargets = {};
       const notes = {};
       ['push', 'pull'].forEach(day => {
         ROUTINES[day].forEach(ex => {
-          repTargets[ex.id] = 8; // Default 8-rep double progression goal
+          repTargets[ex.id] = 8;
           notes[ex.id] = '';
         });
       });
@@ -1432,6 +2186,14 @@
         autoTimer: true,
         defaultRest: 90,
         hideInstallTip: false,
+        // Persistent wall-clock rest timer (survives app close / screen lock)
+        restTimer: {
+          total: 90,
+          running: false,
+          endAt: null,
+          pausedRemaining: 90
+        },
+        military: createDefaultMilitary(),
         drafts: {
           push: createEmptyDraft('push'),
           pull: createEmptyDraft('pull')
@@ -1439,7 +2201,7 @@
         repTargets,
         notes,
         noteOpen: {},
-        previous: {}, // { exId: [ { weight, reps, rir }, ... ] }
+        previous: {},
         history: [],
         expandedHistory: {}
       };
@@ -1454,9 +2216,27 @@
         const parsed = JSON.parse(raw);
         const def = createDefaultState();
 
+        const defMil = createDefaultMilitary();
+        const parsedMil = parsed.military || {};
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const samePrepDay = parsedMil.prepCheckedDate === todayKey;
+
         const merged = {
           ...def,
           ...parsed,
+          restTimer: {
+            ...def.restTimer,
+            ...(parsed.restTimer || {})
+          },
+          military: {
+            ...defMil,
+            ...parsedMil,
+            scores: { ...defMil.scores, ...(parsedMil.scores || {}) },
+            einbein: { ...defMil.einbein, ...(parsedMil.einbein || {}) },
+            plank: { ...defMil.plank, ...(parsedMil.plank || {}) },
+            prepCheckedDate: todayKey,
+            prepChecked: samePrepDay ? (parsedMil.prepChecked || {}) : {}
+          },
           drafts: {
             push: parsed.drafts?.push || def.drafts.push,
             pull: parsed.drafts?.pull || def.drafts.pull
@@ -1469,7 +2249,6 @@
           expandedHistory: {}
         };
 
-        // Ensure every exercise exists in drafts
         ['push', 'pull'].forEach(day => {
           ROUTINES[day].forEach(ex => {
             if (!merged.drafts[day].exercises[ex.id]) {
@@ -1485,8 +2264,7 @@
           });
         });
 
-        // Open to Home screen on fresh launch unless mid-workout on Push/Pull
-        const validTabs = ['home', 'push', 'pull', 'history'];
+        const validTabs = ['home', 'push', 'pull', 'military', 'history'];
         if (!validTabs.includes(merged.activeTab)) {
           merged.activeTab = 'home';
         } else if (merged.activeTab === 'push' || merged.activeTab === 'pull') {
@@ -1494,7 +2272,7 @@
           const hasActivity = ROUTINES[merged.activeTab].some(ex =>
             d.exercises[ex.id].sets.some(s => s.done || s.weight !== '' || s.reps !== '')
           );
-          if (!hasActivity) merged.activeTab = 'home';
+          if (!hasActivity && !merged.restTimer.running) merged.activeTab = 'home';
         }
 
         return merged;
@@ -1505,11 +2283,11 @@
     }
 
     let savedPulseTimer = null;
-    function saveState() {
+    function saveState(quiet = false) {
       try {
         const clean = { ...state, noteOpen: {}, expandedHistory: {} };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
-        flashSavedIndicator();
+        if (!quiet) flashSavedIndicator();
       } catch (err) {
         console.error('State save error:', err);
       }
@@ -1528,7 +2306,564 @@
     }
 
     /*************************************************************************
-     * 3. DOUBLE PROGRESSION & HOME DASHBOARD HELPERS
+     * 3. SHARED WEB AUDIO, SPEECH & WAKE LOCK ENGINE (iOS Safari Reliable)
+     *************************************************************************/
+    let sharedAudioCtx = null;
+    let screenWakeLock = null;
+
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq = 880, duration = 0.12, volume = 0.16, type = 'sine', delay = 0) {
+      const ctx = unlockAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function vibratePattern(pattern) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    function speakCue(text) {
+      if (!state.military.voiceEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'de-CH';
+        u.rate = 1.08;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    async function syncWakeLock() {
+      const needsWake = state.military.einbein.running || state.military.plank.running;
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (needsWake && !screenWakeLock && document.visibilityState === 'visible') {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+          screenWakeLock.addEventListener('release', () => { screenWakeLock = null; });
+        } else if (!needsWake && screenWakeLock) {
+          await screenWakeLock.release();
+          screenWakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 4. FTA SCORING & MILITARY HELPERS
+     *************************************************************************/
+    function scoreFromTable(val, table) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      let pts = 0;
+      for (let i = 0; i < table.length; i++) {
+        if (n >= table[i]) pts = i + 1;
+        else break;
+      }
+      return pts;
+    }
+
+    function parseMMSS(str) {
+      if (!str) return 0;
+      const clean = String(str).trim();
+      if (clean.includes(':')) {
+        const [mStr, sStr] = clean.split(':');
+        const m = parseInt(mStr, 10) || 0;
+        const s = parseInt(sStr, 10) || 0;
+        return m * 60 + s;
+      }
+      const num = parseFloat(clean);
+      return Number.isFinite(num) ? Math.round(num * 60) : 0;
+    }
+
+    function getFTAScoreSummary() {
+      const sc = state.military.scores;
+      const jumpPts = scoreFromTable(sc.jump, FTA_TABLES.jump);
+      const medPts = scoreFromTable(sc.medball, FTA_TABLES.medball);
+      const balSum = Math.min(60, Number(sc.balanceL) || 0) + Math.min(60, Number(sc.balanceR) || 0);
+      const balPts = scoreFromTable(balSum, FTA_TABLES.balance);
+      const plankPts = scoreFromTable(sc.plankSec, FTA_TABLES.plank);
+      const runSec = parseMMSS(sc.runTime);
+      const runPts = scoreFromTable(runSec, FTA_TABLES.run);
+      const total = jumpPts + medPts + balPts + plankPts + runPts;
+
+      let rating = 'No Scores Yet';
+      if (total > 0) {
+        if (total >= 110) rating = 'Magglinger Auszeichnung';
+        else if (total >= 100) rating = 'Hervorragend (Diplom)';
+        else if (total >= 80) rating = 'Sehr gut (Sportabzeichen)';
+        else if (total >= 65) rating = 'Gut';
+        else if (total >= 35) rating = 'Genügend';
+        else rating = 'Ungenügend';
+      }
+      return { jumpPts, medPts, balPts, balSum, plankPts, runPts, runSec, total, rating };
+    }
+
+    function getDaysUntilRS() {
+      const target = new Date((state.military.testDate || '2027-01-06') + 'T08:00:00');
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+      return Math.max(0, Math.round((startTarget - startToday) / 86400000));
+    }
+
+    function getCurrentPeakingWeek() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      for (const w of PEAKING_WEEKS) {
+        if (todayIso >= w.start && todayIso <= w.end) return w.num;
+      }
+      if (todayIso < PEAKING_WEEKS[0].start) return 1;
+      return 4;
+    }
+
+    function getNextPlankThreshold(sec) {
+      for (let i = 0; i < FTA_TABLES.plank.length; i++) {
+        if (sec < FTA_TABLES.plank[i]) {
+          return { nextPts: i + 1, targetSec: FTA_TABLES.plank[i], inSec: FTA_TABLES.plank[i] - sec };
+        }
+      }
+      return null;
+    }
+
+    /*************************************************************************
+     * 5. EINBEINSTAND TRAINER (10s Eyes Closed, 20s Head Back, 60s Max)
+     *************************************************************************/
+    function getEinbeinDisplayState() {
+      const eb = state.military.einbein;
+      const now = Date.now();
+      if (!eb.running) {
+        const sec = eb.elapsedMs / 1000;
+        return { mode: 'idle', countdown: 0, sec };
+      }
+      if (eb.countdownEndAt && now < eb.countdownEndAt) {
+        const cd = Math.ceil((eb.countdownEndAt - now) / 1000);
+        return { mode: 'countdown', countdown: cd, sec: 0 };
+      }
+      const started = eb.startedAt || eb.countdownEndAt || now;
+      const elapsed = Math.min(60000, Math.max(0, now - started));
+      return { mode: 'running', countdown: 0, sec: elapsed / 1000 };
+    }
+
+    function selectEinbeinLeg(leg) {
+      if (state.military.einbein.running) return;
+      state.military.einbein.activeLeg = leg;
+      state.military.einbein.elapsedMs = 0;
+      saveState(true);
+      render();
+    }
+
+    function startEinbein() {
+      unlockAudio();
+      const eb = state.military.einbein;
+      const now = Date.now();
+      eb.running = true;
+      eb.countdownEndAt = now + 3000;
+      eb.startedAt = eb.countdownEndAt;
+      eb.elapsedMs = 0;
+      eb.cue10Fired = false;
+      eb.cue20Fired = false;
+      eb._lastCd = 3;
+      playTone(520, 0.08, 0.14);
+      speakCue('Bereit');
+      saveState(true);
+      syncWakeLock();
+      render();
+    }
+
+    function stopEinbein(saveResult = true) {
+      const eb = state.military.einbein;
+      const disp = getEinbeinDisplayState();
+      const finalSec = disp.mode === 'running' ? Math.min(60, Math.round(disp.sec * 10) / 10) : 0;
+      eb.running = false;
+      eb.countdownEndAt = null;
+      eb.startedAt = null;
+      eb.elapsedMs = Math.round(finalSec * 1000);
+
+      if (saveResult && finalSec > 0) {
+        const rounded = Math.min(60, Math.floor(finalSec));
+        if (eb.activeLeg === 'L') {
+          eb.lastL = rounded;
+          if (rounded > (state.military.scores.balanceL || 0)) {
+            state.military.scores.balanceL = rounded;
+          }
+          showToast(`Left leg: ${finalSec.toFixed(1)}s saved — now Right!`);
+          eb.activeLeg = 'R';
+          eb.elapsedMs = 0;
+        } else {
+          eb.lastR = rounded;
+          if (rounded > (state.military.scores.balanceR || 0)) {
+            state.military.scores.balanceR = rounded;
+          }
+          const sum = (eb.lastL || 0) + (eb.lastR || 0);
+          const pts = scoreFromTable(sum, FTA_TABLES.balance);
+          showToast(`Right: ${finalSec.toFixed(1)}s • Total ${sum}s (${pts} pts)`);
+        }
+      }
+
+      saveState();
+      syncWakeLock();
+      render();
+    }
+
+    function resetEinbeinSession() {
+      const eb = state.military.einbein;
+      eb.running = false;
+      eb.countdownEndAt = null;
+      eb.startedAt = null;
+      eb.elapsedMs = 0;
+      eb.lastL = 0;
+      eb.lastR = 0;
+      eb.activeLeg = 'L';
+      saveState(true);
+      syncWakeLock();
+      render();
+    }
+
+    function tickEinbein() {
+      const eb = state.military.einbein;
+      if (!eb.running) return;
+      const disp = getEinbeinDisplayState();
+
+      if (disp.mode === 'countdown') {
+        if (eb._lastCd !== disp.countdown) {
+          eb._lastCd = disp.countdown;
+          playTone(520, 0.07, 0.13);
+        }
+      } else if (disp.mode === 'running') {
+        if (eb._lastCd !== 0) {
+          eb._lastCd = 0;
+          playTone(980, 0.18, 0.22);
+          vibratePattern(100);
+          speakCue('Start');
+        }
+        if (disp.sec >= 10 && !eb.cue10Fired) {
+          eb.cue10Fired = true;
+          playTone(880, 0.13, 0.22, 'sine', 0);
+          playTone(1100, 0.16, 0.22, 'sine', 0.16);
+          vibratePattern([120, 60, 120]);
+          speakCue('Augen schliessen');
+          saveState(true);
+        }
+        if (disp.sec >= 20 && !eb.cue20Fired) {
+          eb.cue20Fired = true;
+          playTone(780, 0.11, 0.22, 'sine', 0);
+          playTone(1040, 0.11, 0.22, 'sine', 0.14);
+          playTone(1320, 0.20, 0.24, 'sine', 0.28);
+          vibratePattern([150, 60, 150, 60, 200]);
+          speakCue('Kopf in den Nacken');
+          saveState(true);
+        }
+        if (disp.sec >= 60) {
+          playTone(880, 0.14, 0.22, 'sine', 0);
+          playTone(1100, 0.14, 0.22, 'sine', 0.15);
+          playTone(1320, 0.25, 0.24, 'sine', 0.30);
+          vibratePattern([200, 80, 200]);
+          speakCue('60 Sekunden, Maximum!');
+          stopEinbein(true);
+          return;
+        }
+      }
+
+      if (state.activeTab === 'military' && state.military.subTab === 'einbein') {
+        updateEinbeinDOM();
+      }
+    }
+
+    function updateEinbeinDOM() {
+      const clockEl = document.getElementById('eb-clock');
+      const phaseEl = document.getElementById('eb-phase');
+      const wrapEl = document.getElementById('eb-wrap');
+      const subEl = document.getElementById('eb-sub');
+      const step1 = document.getElementById('eb-step-1');
+      const step2 = document.getElementById('eb-step-2');
+      const step3 = document.getElementById('eb-step-3');
+      if (!clockEl) return;
+
+      const disp = getEinbeinDisplayState();
+      if (disp.mode === 'countdown') {
+        clockEl.textContent = `-${disp.countdown}`;
+        phaseEl.className = 'phase-banner eyes';
+        phaseEl.textContent = 'GET IN POSITION • HANDS BEHIND BACK';
+        wrapEl.className = 'big-clock-wrap phase-eyes';
+        subEl.textContent = 'Starting in ' + disp.countdown + 's...';
+      } else {
+        const s = disp.sec;
+        clockEl.textContent = s.toFixed(1) + 's';
+        if (!state.military.einbein.running && s === 0) {
+          phaseEl.className = 'phase-banner';
+          phaseEl.textContent = `READY • ${state.military.einbein.activeLeg === 'L' ? 'LEFT LEG' : 'RIGHT LEG'}`;
+          wrapEl.className = 'big-clock-wrap';
+          subEl.textContent = '10s Eyes Closed → 20s Head Back → 60s Max';
+        } else if (s < 10) {
+          phaseEl.className = 'phase-banner open';
+          phaseEl.textContent = '0–10s • EYES OPEN';
+          wrapEl.className = 'big-clock-wrap phase-open';
+          subEl.textContent = `Eyes closed beep in ${(10 - s).toFixed(1)}s`;
+        } else if (s < 20) {
+          phaseEl.className = 'phase-banner eyes';
+          phaseEl.textContent = '10–20s • EYES CLOSED';
+          wrapEl.className = 'big-clock-wrap phase-eyes';
+          subEl.textContent = `Head back beep in ${(20 - s).toFixed(1)}s`;
+        } else {
+          phaseEl.className = 'phase-banner head';
+          phaseEl.textContent = '20–60s • EYES CLOSED + HEAD BACK';
+          wrapEl.className = 'big-clock-wrap phase-head';
+          subEl.textContent = `Hold steady! ${(60 - s).toFixed(1)}s to 60s max`;
+        }
+        if (step1 && step2 && step3) {
+          step1.className = 'phase-step ' + (s >= 10 ? 'hit' : (state.military.einbein.running ? 'active-step' : ''));
+          step2.className = 'phase-step ' + (s >= 20 ? 'hit' : (s >= 10 ? 'active-step' : ''));
+          step3.className = 'phase-step ' + (s >= 60 ? 'hit' : (s >= 20 ? 'active-step' : ''));
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 6. RUMPFKRAFTTEST (PLANK) + EXACT 60 BPM METRONOME
+     *************************************************************************/
+    function getPlankDisplayState() {
+      const pl = state.military.plank;
+      const now = Date.now();
+      if (!pl.running) {
+        return { mode: 'idle', countdown: 0, sec: Math.floor((pl.elapsedMs || 0) / 1000) };
+      }
+      if (pl.countdownEndAt && now < pl.countdownEndAt) {
+        return { mode: 'countdown', countdown: Math.ceil((pl.countdownEndAt - now) / 1000), sec: 0 };
+      }
+      const started = pl.startedAt || pl.countdownEndAt || now;
+      const sec = Math.max(0, Math.floor((now - started) / 1000));
+      return { mode: 'running', countdown: 0, sec };
+    }
+
+    function startPlank() {
+      unlockAudio();
+      const pl = state.military.plank;
+      const now = Date.now();
+      pl.running = true;
+      pl.countdownEndAt = now + 3000;
+      pl.startedAt = pl.countdownEndAt;
+      pl.elapsedMs = 0;
+      pl.lastBeatSec = -1;
+      pl._lastCd = 3;
+      playTone(520, 0.08, 0.14);
+      speakCue('Bereit');
+      saveState(true);
+      syncWakeLock();
+      render();
+    }
+
+    function stopPlank(savePB = true) {
+      const pl = state.military.plank;
+      const disp = getPlankDisplayState();
+      const finalSec = disp.mode === 'running' ? disp.sec : 0;
+      pl.running = false;
+      pl.countdownEndAt = null;
+      pl.startedAt = null;
+      pl.elapsedMs = finalSec * 1000;
+      pl.lastBeatSec = -1;
+
+      if (savePB && finalSec > 0) {
+        const pts = scoreFromTable(finalSec, FTA_TABLES.plank);
+        if (finalSec > (state.military.scores.plankSec || 0)) {
+          state.military.scores.plankSec = finalSec;
+          showToast(`New Plank PB: ${formatClock(finalSec)} (${pts} FTA pts!)`);
+        } else {
+          showToast(`Plank finished: ${formatClock(finalSec)} (${pts} pts)`);
+        }
+      }
+
+      saveState();
+      syncWakeLock();
+      render();
+    }
+
+    function resetPlank() {
+      const pl = state.military.plank;
+      pl.running = false;
+      pl.countdownEndAt = null;
+      pl.startedAt = null;
+      pl.elapsedMs = 0;
+      pl.lastBeatSec = -1;
+      saveState(true);
+      syncWakeLock();
+      render();
+    }
+
+    function tickPlank() {
+      const pl = state.military.plank;
+      if (!pl.running) return;
+      const disp = getPlankDisplayState();
+
+      if (disp.mode === 'countdown') {
+        if (pl._lastCd !== disp.countdown) {
+          pl._lastCd = disp.countdown;
+          playTone(520, 0.07, 0.13);
+        }
+      } else if (disp.mode === 'running') {
+        if (pl.lastBeatSec !== disp.sec) {
+          const prevSec = pl.lastBeatSec;
+          pl.lastBeatSec = disp.sec;
+          if (state.military.metronomeSound) {
+            // Exact 60 BPM alternating tick/tock (even = Left foot lift high, odd = Right foot lift lower)
+            if (disp.sec === 0) {
+              playTone(1046, 0.14, 0.22, 'triangle');
+              speakCue('Start');
+            } else if (disp.sec === 290) {
+              playTone(880, 0.14, 0.22, 'sine', 0);
+              playTone(1320, 0.22, 0.24, 'sine', 0.16);
+              speakCue('25 Punkte! Maximum erreicht!');
+            } else {
+              const isLeft = disp.sec % 2 === 0;
+              playTone(isLeft ? 880 : 660, 0.055, 0.18, 'triangle');
+            }
+          }
+          // Subtle pulse when crossing a new FTA point milestone
+          if (prevSec >= 0 && scoreFromTable(disp.sec, FTA_TABLES.plank) > scoreFromTable(prevSec, FTA_TABLES.plank)) {
+            vibratePattern(60);
+          }
+        }
+      }
+
+      if (state.activeTab === 'military' && state.military.subTab === 'plank') {
+        updatePlankDOM();
+      }
+    }
+
+    function updatePlankDOM() {
+      const clockEl = document.getElementById('pl-clock');
+      const phaseEl = document.getElementById('pl-phase');
+      const subEl = document.getElementById('pl-sub');
+      const leftEl = document.getElementById('pl-foot-l');
+      const rightEl = document.getElementById('pl-foot-r');
+      const ptsEl = document.getElementById('pl-live-pts');
+      if (!clockEl) return;
+
+      const disp = getPlankDisplayState();
+      if (disp.mode === 'countdown') {
+        clockEl.textContent = `-${disp.countdown}`;
+        phaseEl.className = 'phase-banner eyes';
+        phaseEl.textContent = 'GET INTO FOREARM PLANK';
+        subEl.textContent = `60 BPM starts in ${disp.countdown}s...`;
+        if (leftEl) leftEl.classList.remove('beat-on');
+        if (rightEl) rightEl.classList.remove('beat-on');
+      } else {
+        const s = disp.sec;
+        const pts = scoreFromTable(s, FTA_TABLES.plank);
+        const next = getNextPlankThreshold(s);
+        clockEl.textContent = formatClock(s);
+        if (ptsEl) ptsEl.textContent = `${pts} / 25 pts`;
+
+        if (!state.military.plank.running && s === 0) {
+          phaseEl.className = 'phase-banner';
+          phaseEl.textContent = '60 BPM • 1 FOOT LIFT PER SECOND';
+          subEl.textContent = 'Target: 190s = 20 pts • 290s (4:50) = 25 pts';
+          if (leftEl) leftEl.classList.remove('beat-on');
+          if (rightEl) rightEl.classList.remove('beat-on');
+        } else {
+          const isLeft = s % 2 === 0;
+          phaseEl.className = 'phase-banner ' + (s >= 290 ? 'open' : 'eyes');
+          phaseEl.textContent = s >= 290 ? 'MAX 25 PTS REACHED!' : `60 BPM ACTIVE • LIFT ${isLeft ? 'LEFT' : 'RIGHT'} FOOT`;
+          subEl.textContent = next
+            ? `${pts} pts now • Next pt (${next.nextPts}) in ${next.inSec}s (${formatClock(next.targetSec)})`
+            : '25 / 25 Points — Maximum achieved!';
+          if (leftEl) leftEl.classList.toggle('beat-on', state.military.plank.running && isLeft);
+          if (rightEl) rightEl.classList.toggle('beat-on', state.military.plank.running && !isLeft);
+        }
+      }
+    }
+
+    function switchMilSubTab(sub) {
+      state.military.subTab = sub;
+      saveState(true);
+      render();
+    }
+
+    function toggleMilVoice() {
+      state.military.voiceEnabled = !state.military.voiceEnabled;
+      saveState();
+      render();
+    }
+
+    function toggleMilMetronomeSound() {
+      state.military.metronomeSound = !state.military.metronomeSound;
+      saveState();
+      render();
+    }
+
+    function onFTAScoreInput(field, val) {
+      if (field === 'balanceL' || field === 'balanceR') {
+        const n = Math.min(60, Math.max(0, parseInt(val, 10) || 0));
+        state.military.scores[field] = n;
+      } else if (field === 'plankSec') {
+        state.military.scores.plankSec = Math.max(0, parseInt(val, 10) || 0);
+      } else {
+        state.military.scores[field] = val;
+      }
+      saveState();
+      updateFTAScoreSummaryDOM();
+    }
+
+    function updateFTAScoreSummaryDOM() {
+      const fta = getFTAScoreSummary();
+      const ptsClass = (p) => 'fta-pts-pill ' + (p >= 20 ? 'high' : (p >= 14 ? 'mid' : ''));
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      const setPill = (id, p) => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = `${p} pt`; el.className = ptsClass(p); }
+      };
+      setTxt('fta-total-val', `${fta.total} / 125`);
+      setTxt('fta-rating-val', fta.rating);
+      setPill('fta-pts-jump', fta.jumpPts);
+      setPill('fta-pts-medball', fta.medPts);
+      setPill('fta-pts-balance', fta.balPts);
+      setPill('fta-pts-plank', fta.plankPts);
+      setPill('fta-pts-run', fta.runPts);
+      const fill = document.getElementById('fta-total-bar');
+      if (fill) fill.style.width = `${Math.min(100, Math.round((fta.total / 125) * 100))}%`;
+    }
+
+    function togglePrepCheck(id) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (state.military.prepCheckedDate !== todayKey) {
+        state.military.prepCheckedDate = todayKey;
+        state.military.prepChecked = {};
+      }
+      state.military.prepChecked[id] = !state.military.prepChecked[id];
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 7. DOUBLE PROGRESSION & HOME DASHBOARD HELPERS
      *************************************************************************/
     function getGoalReps(exId) {
       const g = parseInt(state.repTargets[exId], 10);
@@ -1634,11 +2969,11 @@
     }
 
     /*************************************************************************
-     * 4. WORKOUT ACTIONS
+     * 8. WORKOUT ACTIONS
      *************************************************************************/
     function switchTab(tab) {
       state.activeTab = tab;
-      saveState();
+      saveState(true);
       render();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -1654,7 +2989,6 @@
       state.drafts[day].exercises[exId].sets[idx][field] = value;
       saveState();
 
-      // Update live progression badge immediately without losing input focus
       if (field === 'reps') {
         const badgeEl = document.getElementById(`live-badge-${exId}`);
         if (badgeEl) {
@@ -1665,11 +2999,11 @@
     }
 
     function toggleSetDone(day, exId, idx) {
+      unlockAudio();
       markStarted(day);
       const setObj = state.drafts[day].exercises[exId].sets[idx];
       setObj.done = !setObj.done;
 
-      // Auto-prefill from previous session if empty when checking off
       if (setObj.done) {
         const prev = (state.previous[exId] || [])[idx];
         if (prev) {
@@ -1782,7 +3116,6 @@
             }))
           });
 
-          // Save as previous session benchmarks
           state.previous[ex.id] = sets.map(s => ({
             weight: s.weight,
             reps: s.reps,
@@ -1790,7 +3123,6 @@
           }));
         }
 
-        // Clear inputs & checkmarks for next session (preserve set count & notes)
         draft.exercises[ex.id].sets = sets.map(() => ({
           weight: '',
           reps: '',
@@ -1818,7 +3150,7 @@
     }
 
     /*************************************************************************
-     * 5. HISTORY & JSON BACKUP
+     * 9. HISTORY & JSON BACKUP
      *************************************************************************/
     function toggleHistoryItem(id) {
       state.expandedHistory[id] = !state.expandedHistory[id];
@@ -1847,7 +3179,7 @@
 
     function exportBackupJSON() {
       const payload = JSON.stringify({
-        app: 'Aesthetic Push/Pull Logger',
+        app: 'Aesthetic Push/Pull & RS Logger',
         exportedAt: new Date().toISOString(),
         data: { ...state, noteOpen: {}, expandedHistory: {} }
       }, null, 2);
@@ -1878,6 +3210,11 @@
           state = {
             ...createDefaultState(),
             ...imported,
+            military: {
+              ...createDefaultMilitary(),
+              ...(imported.military || {}),
+              scores: { ...createDefaultMilitary().scores, ...(imported.military?.scores || {}) }
+            },
             activeTab: 'history',
             noteOpen: {},
             expandedHistory: {}
@@ -1894,69 +3231,48 @@
     }
 
     /*************************************************************************
-     * 6. FLOATING REST TIMER (Audio Beep + Vibration)
+     * 10. WALL-CLOCK REST TIMER (Survives App Close & Phone Screen Lock!)
      *************************************************************************/
-    const timer = {
-      remaining: state.defaultRest || 90,
-      total: state.defaultRest || 90,
-      running: false,
-      interval: null
-    };
+    function getRestRemaining() {
+      const rt = state.restTimer;
+      if (rt.running && rt.endAt) {
+        return Math.max(0, Math.ceil((rt.endAt - Date.now()) / 1000));
+      }
+      return Math.max(0, Math.round(rt.pausedRemaining ?? rt.total ?? state.defaultRest ?? 90));
+    }
 
     function alertTimerDone() {
-      if (navigator.vibrate) {
-        try { navigator.vibrate([160, 80, 160]); } catch (e) {}
-      }
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [0, 0.18].forEach(offset => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, now + offset);
-          gain.gain.setValueAtTime(0.12, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.15);
-        });
-      } catch (e) {}
+      vibratePattern([160, 80, 160]);
+      playTone(880, 0.14, 0.18, 'sine', 0);
+      playTone(880, 0.16, 0.18, 'sine', 0.18);
     }
 
     function startTimer(seconds) {
+      unlockAudio();
+      const rt = state.restTimer;
+      let dur;
       if (typeof seconds === 'number') {
-        timer.remaining = seconds;
-        timer.total = seconds;
+        dur = seconds;
+        rt.total = seconds;
         state.defaultRest = seconds;
-        saveState();
+      } else {
+        dur = rt.pausedRemaining > 0 ? rt.pausedRemaining : (rt.total || state.defaultRest || 90);
       }
-      if (timer.remaining <= 0) timer.remaining = timer.total;
-      if (timer.interval) clearInterval(timer.interval);
-      timer.running = true;
-      timer.interval = setInterval(() => {
-        timer.remaining -= 1;
-        if (timer.remaining <= 0) {
-          timer.remaining = 0;
-          timer.running = false;
-          clearInterval(timer.interval);
-          timer.interval = null;
-          alertTimerDone();
-          showToast('Rest complete — next set!');
-        }
-        renderTimer();
-      }, 1000);
+      rt.running = true;
+      rt.endAt = Date.now() + dur * 1000;
+      rt.pausedRemaining = dur;
+      saveState(true);
       renderTimer();
     }
 
     function toggleTimer() {
-      if (timer.running) {
-        clearInterval(timer.interval);
-        timer.interval = null;
-        timer.running = false;
+      unlockAudio();
+      const rt = state.restTimer;
+      if (rt.running) {
+        rt.pausedRemaining = getRestRemaining();
+        rt.running = false;
+        rt.endAt = null;
+        saveState(true);
         renderTimer();
       } else {
         startTimer();
@@ -1964,16 +3280,26 @@
     }
 
     function resetTimer() {
-      if (timer.interval) clearInterval(timer.interval);
-      timer.interval = null;
-      timer.running = false;
-      timer.remaining = timer.total;
+      const rt = state.restTimer;
+      rt.running = false;
+      rt.endAt = null;
+      rt.pausedRemaining = rt.total || state.defaultRest || 90;
+      saveState(true);
       renderTimer();
     }
 
     function addTimer15() {
-      timer.remaining += 15;
-      if (timer.remaining > timer.total) timer.total = timer.remaining;
+      unlockAudio();
+      const rt = state.restTimer;
+      if (rt.running && rt.endAt) {
+        rt.endAt += 15000;
+        const rem = getRestRemaining();
+        if (rem > rt.total) rt.total = rem;
+      } else {
+        rt.pausedRemaining = (rt.pausedRemaining || 0) + 15;
+        if (rt.pausedRemaining > rt.total) rt.total = rt.pausedRemaining;
+      }
+      saveState(true);
       renderTimer();
     }
 
@@ -1983,14 +3309,64 @@
       renderTimer();
     }
 
-    function formatClock(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    function tickRestTimer() {
+      const rt = state.restTimer;
+      if (!rt.running || !rt.endAt) return;
+      const rem = getRestRemaining();
+      if (rem <= 0) {
+        rt.running = false;
+        rt.endAt = null;
+        rt.pausedRemaining = 0;
+        saveState(true);
+        alertTimerDone();
+        showToast('Rest complete — next set!');
+        renderTimer();
+      } else {
+        const clockEl = document.getElementById('rest-clock-display');
+        if (clockEl) {
+          clockEl.textContent = formatClock(rem);
+        } else {
+          renderTimer();
+        }
+      }
     }
 
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    // Master high-accuracy wall-clock heartbeat (200ms) + instant foreground resync
+    setInterval(() => {
+      tickRestTimer();
+      tickEinbein();
+      tickPlank();
+    }, 200);
+
+    function resyncAllTimers() {
+      tickRestTimer();
+      tickEinbein();
+      tickPlank();
+      renderTimer();
+      if (state.activeTab === 'military') {
+        if (state.military.subTab === 'einbein') updateEinbeinDOM();
+        if (state.military.subTab === 'plank') updatePlankDOM();
+      }
+      syncWakeLock();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        resyncAllTimers();
+      }
+    });
+    window.addEventListener('focus', resyncAllTimers);
+    window.addEventListener('pageshow', resyncAllTimers);
+
     /*************************************************************************
-     * 7. TOAST & CUSTOM MODAL UTILITIES
+     * 11. TOAST & CUSTOM MODAL UTILITIES
      *************************************************************************/
     let toastTimeout = null;
     function showToast(msg) {
@@ -1998,7 +3374,7 @@
       el.textContent = msg;
       el.classList.add('show');
       if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => el.classList.remove('show'), 2200);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
     let modalCallback = null;
@@ -2042,7 +3418,7 @@
     }
 
     /*************************************************************************
-     * 8. RENDERING
+     * 12. RENDERING (Home, Military RS Prep, Push/Pull, History)
      *************************************************************************/
     function renderHomeView() {
       const rec = getRecommendedDay();
@@ -2065,6 +3441,26 @@
       const totalSets = state.history.reduce((sum, h) => sum + (h.totalSets || 0), 0);
 
       const allReadyUp = getReadyToUpList();
+      const daysToRS = getDaysUntilRS();
+      const fta = getFTAScoreSummary();
+
+      const rsBannerHtml = `
+        <button class="rs-home-banner" onclick="switchTab('military')">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="day-badge military">RS Test • Jan 6–7</span>
+              <span style="font-size:11px;font-weight:800;color:var(--amber-bright);">${daysToRS}d left</span>
+            </div>
+            <div style="font-size:14px;font-weight:800;color:#fff;margin-top:5px;">Military Training (FTA Prep)</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+              Einbeinstand • 60 BPM Plank • CNS Plan ${fta.total > 0 ? `• ${fta.total}/125 pts` : ''}
+            </div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber-bright)" stroke-width="2.4">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      `;
 
       const heroHtml = `
         <section class="hero-card ${recDay === 'pull' ? 'pull-theme' : ''}">
@@ -2222,12 +3618,326 @@
 
       return `
         <div class="home-stack">
+          ${rsBannerHtml}
           ${heroHtml}
           ${splitHtml}
           ${statsHtml}
           ${readyUpHtml}
           ${recentHtml}
           ${installTipHtml}
+        </div>
+      `;
+    }
+
+    function renderMilitaryView() {
+      const mil = state.military;
+      const daysLeft = getDaysUntilRS();
+      const curWeek = getCurrentPeakingWeek();
+      const fta = getFTAScoreSummary();
+
+      const headerCard = `
+        <section class="hero-card military-theme" style="padding:15px 15px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span class="hero-eyebrow" style="margin-bottom:0;">
+              <span class="live-dot"></span> RS Test • Jan 6–7
+            </span>
+            <span style="font-size:12px;font-weight:800;color:var(--amber-bright);">${daysLeft} days left</span>
+          </div>
+          <h2 class="hero-title" style="font-size:21px;">Military Training (FTA)</h2>
+          <p class="hero-sub">Week ${curWeek} of 4 • Official Swiss Army BASPO test timers &amp; CNS prep</p>
+          <div class="hero-meta-row">
+            <span class="hero-chip amber">Projected: ${fta.total} / 125 pts</span>
+            <span class="hero-chip">${fta.rating}</span>
+          </div>
+        </section>
+      `;
+
+      const subTabs = `
+        <div class="mil-subtabs">
+          <button class="mil-subtab ${mil.subTab === 'einbein' ? 'active' : ''}" onclick="switchMilSubTab('einbein')">Einbein</button>
+          <button class="mil-subtab ${mil.subTab === 'plank' ? 'active' : ''}" onclick="switchMilSubTab('plank')">Plank 60</button>
+          <button class="mil-subtab ${mil.subTab === 'prep' ? 'active' : ''}" onclick="switchMilSubTab('prep')">CNS Plan</button>
+          <button class="mil-subtab ${mil.subTab === 'score' ? 'active' : ''}" onclick="switchMilSubTab('score')">FTA Pts</button>
+        </div>
+      `;
+
+      let bodyHtml = '';
+
+      if (mil.subTab === 'einbein') {
+        const eb = mil.einbein;
+        const disp = getEinbeinDisplayState();
+        const attemptSum = (eb.lastL || 0) + (eb.lastR || 0);
+        const attemptPts = scoreFromTable(attemptSum, FTA_TABLES.balance);
+        const pbSum = (mil.scores.balanceL || 0) + (mil.scores.balanceR || 0);
+        const pbPts = scoreFromTable(pbSum, FTA_TABLES.balance);
+
+        bodyHtml = `
+          <div class="trainer-card">
+            <div class="trainer-head">
+              <div>
+                <h3 class="trainer-title">Einbeinstand Trainer</h3>
+                <div class="trainer-sub">10s Eyes Closed → 20s Head in Neck → 60s Max/Leg</div>
+              </div>
+              <button class="toggle-pill ${mil.voiceEnabled ? 'on' : ''}" onclick="toggleMilVoice()">
+                ${mil.voiceEnabled ? 'Voice ON' : 'Beep Only'}
+              </button>
+            </div>
+
+            <div class="leg-switch">
+              <button class="leg-btn ${eb.activeLeg === 'L' ? 'selected' : ''}" onclick="selectEinbeinLeg('L')">
+                <div class="leg-btn-title">Left Leg</div>
+                <div class="leg-btn-val">${eb.lastL || 0}s</div>
+              </button>
+              <button class="leg-btn ${eb.activeLeg === 'R' ? 'selected' : ''}" onclick="selectEinbeinLeg('R')">
+                <div class="leg-btn-title">Right Leg</div>
+                <div class="leg-btn-val">${eb.lastR || 0}s</div>
+              </button>
+            </div>
+
+            <div id="eb-wrap" class="big-clock-wrap">
+              <div id="eb-phase" class="phase-banner">READY • ${eb.activeLeg === 'L' ? 'LEFT LEG' : 'RIGHT LEG'}</div>
+              <div id="eb-clock" class="big-clock">${disp.sec.toFixed(1)}s</div>
+              <div id="eb-sub" class="big-clock-sub">3s lead-in so you can set your stance</div>
+              <div class="phase-timeline">
+                <div id="eb-step-1" class="phase-step">0–10s<br/>Eyes Open</div>
+                <div id="eb-step-2" class="phase-step">10s Beep<br/>Eyes Closed</div>
+                <div id="eb-step-3" class="phase-step">20s Beep<br/>Head Back</div>
+              </div>
+            </div>
+
+            <div class="trainer-controls">
+              ${eb.running ? `
+                <button class="btn-danger" style="padding:13px;" onclick="stopEinbein(true)">Stop &amp; Save Leg</button>
+                <button class="btn-secondary" style="padding:13px;" onclick="stopEinbein(false)">Cancel</button>
+              ` : `
+                <button class="btn-amber" onclick="startEinbein()">Start ${eb.activeLeg === 'L' ? 'Left' : 'Right'} Leg</button>
+                <button class="btn-secondary" style="padding:12px;" onclick="resetEinbeinSession()">Reset L+R</button>
+              `}
+            </div>
+
+            <div class="stats-grid" style="margin-top:12px;">
+              <div class="stat-tile">
+                <div class="stat-value amber">${attemptSum}s</div>
+                <div class="stat-label">This Round (${attemptPts} pt)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-value emerald">${pbSum}s</div>
+                <div class="stat-label">Best L+R (${pbPts} pt)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-value">100s</div>
+                <div class="stat-label">Max 25 pts</div>
+              </div>
+            </div>
+
+            <div class="rules-box">
+              <strong>Official FTA Rules:</strong> Stand in 70 cm circle, standing knee slightly bent, free foot touching <strong>Kniekehle</strong> (back of knee), <strong>hands clasped behind back</strong>. Stop immediately if foot shifts, hands separate, or free foot leaves knee pit. Benchmarks: <strong>45s = 15 pts</strong> • <strong>58s = 20 pts</strong> • <strong>100s = 25 pts</strong>.
+            </div>
+          </div>
+        `;
+      } else if (mil.subTab === 'plank') {
+        const pl = mil.plank;
+        const disp = getPlankDisplayState();
+        const livePts = scoreFromTable(disp.sec, FTA_TABLES.plank);
+        const pbSec = mil.scores.plankSec || 0;
+        const pbPts = scoreFromTable(pbSec, FTA_TABLES.plank);
+
+        bodyHtml = `
+          <div class="trainer-card">
+            <div class="trainer-head">
+              <div>
+                <h3 class="trainer-title">Rumpfkrafttest (60 BPM Plank)</h3>
+                <div class="trainer-sub">Exact 1.0s alternating straight-leg lifts (2–5 cm)</div>
+              </div>
+              <button class="toggle-pill ${mil.metronomeSound ? 'on' : ''}" onclick="toggleMilMetronomeSound()">
+                ${mil.metronomeSound ? '60 BPM ON' : 'Muted'}
+              </button>
+            </div>
+
+            <div class="big-clock-wrap ${pl.running ? 'phase-eyes' : ''}">
+              <div id="pl-phase" class="phase-banner">60 BPM • 1 FOOT LIFT PER SECOND</div>
+              <div id="pl-clock" class="big-clock">${formatClock(disp.sec)}</div>
+              <div id="pl-sub" class="big-clock-sub">Target: 190s = 20 pts • 290s (4:50) = 25 pts</div>
+              <div class="beat-pulse-row">
+                <span id="pl-foot-l" class="foot-pill">LIFT LEFT</span>
+                <span id="pl-live-pts" style="font-size:13px;font-weight:800;color:var(--emerald-bright);">${livePts} / 25 pts</span>
+                <span id="pl-foot-r" class="foot-pill">LIFT RIGHT</span>
+              </div>
+            </div>
+
+            <div class="trainer-controls">
+              ${pl.running ? `
+                <button class="btn-danger" style="padding:13px;" onclick="stopPlank(true)">Stop &amp; Save</button>
+                <button class="btn-secondary" style="padding:13px;" onclick="stopPlank(false)">Cancel</button>
+              ` : `
+                <button class="btn-amber" onclick="startPlank()">Start 60 BPM Plank</button>
+                <button class="btn-secondary" style="padding:12px;" onclick="resetPlank()">Reset</button>
+              `}
+            </div>
+
+            <div class="stats-grid" style="margin-top:12px;">
+              <div class="stat-tile">
+                <div class="stat-value emerald">${formatClock(pbSec)}</div>
+                <div class="stat-label">Best (${pbPts} pts)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-value amber">3:10</div>
+                <div class="stat-label">20 pts (190s)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-value">4:50</div>
+                <div class="stat-label">25 pts (290s)</div>
+              </div>
+            </div>
+
+            <div class="rules-box">
+              <strong>Official FTA Rules:</strong> Forearm plank, elbows under shoulders, body straight, head lightly touching test rod. Lift legs alternately <strong>2–5 cm</strong> with <strong>straight knees</strong> on every 60 BPM beep. High tone = Left, low tone = Right. Don't lift higher than 5 cm or sag your hips!
+            </div>
+          </div>
+        `;
+      } else if (mil.subTab === 'prep') {
+        const totalPrep = MILITARY_PREP_GROUPS.reduce((s, g) => s + g.exercises.length, 0);
+        const donePrep = MILITARY_PREP_GROUPS.reduce((s, g) => s + g.exercises.filter(ex => mil.prepChecked[ex.id]).length, 0);
+        const pct = totalPrep > 0 ? Math.round((donePrep / totalPrep) * 100) : 0;
+
+        bodyHtml = `
+          <div class="summary-strip" style="margin-bottom:0;">
+            <div class="summary-row">
+              <span>Today's RS Prep Checklist</span>
+              <span style="color:var(--amber-bright);">${donePrep} / ${totalPrep} drills</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill amber" style="width:${pct}%"></div>
+            </div>
+            <div class="rir-legend">
+              <span><strong>Rule:</strong> Do CNS power work FRESH (never fatigued)</span>
+              <span><strong>Einbein:</strong> Daily!</span>
+            </div>
+          </div>
+
+          ${MILITARY_PREP_GROUPS.map(grp => `
+            <section class="prep-group">
+              <div class="prep-group-head">
+                <h3 class="prep-group-title">${esc(grp.title)}</h3>
+                <span class="prep-freq">${esc(grp.freq)}</span>
+              </div>
+              ${grp.exercises.map(ex => {
+                const checked = !!mil.prepChecked[ex.id];
+                return `
+                  <div class="prep-item ${checked ? 'done' : ''}">
+                    <button class="prep-check" onclick="togglePrepCheck('${ex.id}')" aria-label="Toggle drill">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </button>
+                    <div style="flex:1;min-width:0;">
+                      <div class="prep-item-title">${esc(ex.name)}</div>
+                      <div class="prep-item-rx">${esc(ex.rx)}</div>
+                      <div class="prep-item-cue">${esc(ex.cue)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </section>
+          `).join('')}
+
+          <div class="home-panel">
+            <h3 style="margin:0 0 10px;font-size:14px;font-weight:800;color:#fff;">4-Week CNS Peaking &amp; Taper Roadmap</h3>
+            ${PEAKING_WEEKS.map(w => `
+              <div class="week-card ${w.num === curWeek ? 'current-week' : ''}">
+                <div class="week-top">
+                  <span class="week-name">${w.num === curWeek ? '● ' : ''}${esc(w.label)}</span>
+                  <span class="week-dates">${esc(w.dates)}</span>
+                </div>
+                <div class="week-desc">${esc(w.desc)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        // FTA 5-Discipline Scoreboard
+        const sc = mil.scores;
+        const pct = Math.min(100, Math.round((fta.total / 125) * 100));
+        const ptsClass = (p) => p >= 20 ? 'high' : (p >= 14 ? 'mid' : '');
+
+        bodyHtml = `
+          <div class="home-panel">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-dim);">Total FTA Score</div>
+                <div id="fta-total-val" style="font-size:28px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;">${fta.total} / 125</div>
+              </div>
+              <div id="fta-rating-val" style="font-size:12px;font-weight:800;color:var(--amber-bright);text-align:right;">${esc(fta.rating)}</div>
+            </div>
+            <div class="progress-track" style="height:8px;margin-bottom:10px;">
+              <div id="fta-total-bar" class="progress-fill amber" style="width:${pct}%"></div>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <span><strong>80+</strong> Sportabzeichen</span>
+              <span><strong>100+</strong> Diplom</span>
+              <span><strong>110+</strong> Magglinger</span>
+            </div>
+          </div>
+
+          <div class="home-panel">
+            <h3 style="margin:0 0 8px;font-size:14px;font-weight:800;color:#fff;">All 5 Official Disciplines (BASPO)</h3>
+
+            <div class="fta-row">
+              <div>
+                <div class="fta-name">1. Standweitsprung (m)</div>
+                <div class="fta-hint">20pt = 2.60m • 25pt = 2.85m</div>
+              </div>
+              <input class="num-input" type="number" inputmode="decimal" step="0.05" placeholder="2.40" value="${esc(sc.jump)}" oninput="onFTAScoreInput('jump', this.value)" />
+              <div id="fta-pts-jump" class="fta-pts-pill ${ptsClass(fta.jumpPts)}">${fta.jumpPts} pt</div>
+            </div>
+
+            <div class="fta-row">
+              <div>
+                <div class="fta-name">2. Medizinballstoss 2kg (m)</div>
+                <div class="fta-hint">20pt = 7.50m • 25pt = 8.50m</div>
+              </div>
+              <input class="num-input" type="number" inputmode="decimal" step="0.1" placeholder="6.90" value="${esc(sc.medball)}" oninput="onFTAScoreInput('medball', this.value)" />
+              <div id="fta-pts-medball" class="fta-pts-pill ${ptsClass(fta.medPts)}">${fta.medPts} pt</div>
+            </div>
+
+            <div class="fta-row">
+              <div>
+                <div class="fta-name">3. Einbeinstand L + R (s)</div>
+                <div class="fta-hint">L: ${sc.balanceL || 0}s + R: ${sc.balanceR || 0}s = ${fta.balSum}s (25pt = 100s)</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                <input class="num-input" style="font-size:12px;" type="number" inputmode="numeric" placeholder="L" value="${sc.balanceL || ''}" oninput="onFTAScoreInput('balanceL', this.value)" />
+                <input class="num-input" style="font-size:12px;" type="number" inputmode="numeric" placeholder="R" value="${sc.balanceR || ''}" oninput="onFTAScoreInput('balanceR', this.value)" />
+              </div>
+              <div id="fta-pts-balance" class="fta-pts-pill ${ptsClass(fta.balPts)}">${fta.balPts} pt</div>
+            </div>
+
+            <div class="fta-row">
+              <div>
+                <div class="fta-name">4. Rumpfkrafttest (s)</div>
+                <div class="fta-hint">20pt = 190s • 25pt = 290s (4:50)</div>
+              </div>
+              <input class="num-input" type="number" inputmode="numeric" placeholder="180" value="${sc.plankSec || ''}" oninput="onFTAScoreInput('plankSec', this.value)" />
+              <div id="fta-pts-plank" class="fta-pts-pill ${ptsClass(fta.plankPts)}">${fta.plankPts} pt</div>
+            </div>
+
+            <div class="fta-row">
+              <div>
+                <div class="fta-name">5. 20m Pendellauf (mm:ss)</div>
+                <div class="fta-hint">20pt = 12:15 • 25pt = 15:30</div>
+              </div>
+              <input class="num-input" type="text" placeholder="11:30" value="${esc(sc.runTime)}" oninput="onFTAScoreInput('runTime', this.value)" />
+              <div id="fta-pts-run" class="fta-pts-pill ${ptsClass(fta.runPts)}">${fta.runPts} pt</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="home-stack">
+          ${headerCard}
+          ${subTabs}
+          ${bodyHtml}
         </div>
       `;
     }
@@ -2388,7 +4098,7 @@
       const backupHtml = `
         <div class="backup-card">
           <h2 class="backup-title">Backup &amp; Restore</h2>
-          <p class="backup-sub">Your workouts are saved locally on this device. Export a JSON backup anytime so you never lose your log.</p>
+          <p class="backup-sub">Your workouts and RS scores are saved locally on this device. Export a JSON backup anytime so you never lose your log.</p>
           <div class="backup-actions">
             <button class="btn-primary" onclick="exportBackupJSON()">Export Backup (JSON)</button>
             <label class="btn-secondary" style="cursor:pointer;">
@@ -2460,7 +4170,8 @@
       const shell = document.getElementById('app-shell');
       const dock = document.getElementById('timer-dock');
       const bar = document.getElementById('timer-bar');
-      const showTimer = state.activeTab === 'push' || state.activeTab === 'pull' || timer.running;
+      const rt = state.restTimer;
+      const showTimer = state.activeTab === 'push' || state.activeTab === 'pull' || rt.running;
 
       if (!showTimer) {
         dock.classList.add('hidden');
@@ -2470,6 +4181,7 @@
       dock.classList.remove('hidden');
       shell.classList.remove('no-timer');
 
+      const rem = getRestRemaining();
       const presets = [
         { label: '60s', sec: 60 },
         { label: '90s', sec: 90 },
@@ -2479,17 +4191,17 @@
 
       bar.innerHTML = `
         <div class="timer-top">
-          <div class="timer-clock ${timer.running ? 'running' : ''}">${formatClock(timer.remaining)}</div>
+          <div id="rest-clock-display" class="timer-clock ${rt.running ? 'running' : ''}">${formatClock(rem)}</div>
           <div class="timer-controls">
             <button class="t-btn" onclick="addTimer15()">+15s</button>
-            <button class="t-btn ${timer.running ? 'pause' : 'primary'}" onclick="toggleTimer()">${timer.running ? 'Pause' : 'Start'}</button>
+            <button class="t-btn ${rt.running ? 'pause' : 'primary'}" onclick="toggleTimer()">${rt.running ? 'Pause' : 'Start'}</button>
             <button class="t-btn" onclick="resetTimer()">Reset</button>
           </div>
         </div>
         <div class="timer-bottom">
           <div class="preset-group">
             ${presets.map(p => `
-              <button class="preset-btn ${timer.total === p.sec ? 'active' : ''}" onclick="startTimer(${p.sec})">${p.label}</button>
+              <button class="preset-btn ${rt.total === p.sec ? 'active' : ''}" onclick="startTimer(${p.sec})">${p.label}</button>
             `).join('')}
           </div>
           <button class="auto-toggle ${state.autoTimer ? 'on' : ''}" onclick="toggleAutoTimer()">
@@ -2504,16 +4216,22 @@
       const tabHome = document.getElementById('tab-home');
       const tabPush = document.getElementById('tab-push');
       const tabPull = document.getElementById('tab-pull');
+      const tabMil = document.getElementById('tab-military');
       const tabHist = document.getElementById('tab-history');
 
       tabHome.className = `nav-tab ${state.activeTab === 'home' ? 'active home-active' : ''}`;
       tabPush.className = `nav-tab ${state.activeTab === 'push' ? 'active' : ''}`;
       tabPull.className = `nav-tab ${state.activeTab === 'pull' ? 'active pull-active' : ''}`;
+      tabMil.className = `nav-tab ${state.activeTab === 'military' ? 'active military-active' : ''}`;
       tabHist.className = `nav-tab ${state.activeTab === 'history' ? 'active history-active' : ''}`;
 
       const main = document.getElementById('main-view');
       if (state.activeTab === 'home') {
         main.innerHTML = renderHomeView();
+      } else if (state.activeTab === 'military') {
+        main.innerHTML = renderMilitaryView();
+        if (state.military.subTab === 'einbein') updateEinbeinDOM();
+        if (state.military.subTab === 'plank') updatePlankDOM();
       } else if (state.activeTab === 'history') {
         main.innerHTML = renderHistoryView();
       } else {
@@ -2530,8 +4248,9 @@
       });
     }
 
-    // Initial render
+    // Initial render + immediate wall-clock timer resync (for timers running across app close!)
     render();
+    resyncAllTimers();
   </script>
 </body>
 </html>
