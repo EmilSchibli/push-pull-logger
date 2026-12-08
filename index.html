@@ -2306,44 +2306,193 @@
     }
 
     /*************************************************************************
-     * 3. SHARED WEB AUDIO, SPEECH & WAKE LOCK ENGINE (iOS Safari Reliable)
+     * 3. iOS-BULLETPROOF WAV AUDIO, SPEECH & WAKE LOCK ENGINE
+     *    Uses real 16-bit PCM WAV via HTML5 <audio> (plays even when iPhone
+     *    Silent Switch is ON, never interrupted by speechSynthesis!) +
+     *    navigator.audioSession.type='playback' + Web Audio API fallback.
      *************************************************************************/
     let sharedAudioCtx = null;
     let screenWakeLock = null;
+    let sfxUnlocked = false;
+    window.__soundLog = [];
 
-    function unlockAudio() {
+    const sfxPlayer = new Audio();
+    sfxPlayer.preload = 'auto';
+    sfxPlayer.playsInline = true;
+    sfxPlayer.setAttribute('playsinline', '');
+    sfxPlayer.volume = 1.0;
+
+    function buildWavDataUri(notes, totalSec) {
+      const sampleRate = 22050;
+      const numSamples = Math.max(256, Math.floor(sampleRate * totalSec));
+      const buf = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      const samples = new Float32Array(numSamples);
+      for (const n of notes) {
+        const startIdx = Math.floor((n.start || 0) * sampleRate);
+        const len = Math.floor((n.dur || 0.1) * sampleRate);
+        const fade = Math.max(1, Math.floor(0.008 * sampleRate));
+        const vol = n.vol ?? 0.65;
+        for (let i = 0; i < len && (startIdx + i) < numSamples; i++) {
+          const t = i / sampleRate;
+          let env = 1;
+          if (i < fade) env = i / fade;
+          else if (i > len - fade) env = (len - i) / fade;
+          const phase = 2 * Math.PI * n.freq * t;
+          let raw = Math.sin(phase);
+          if (n.wave === 'tri') {
+            raw = (2 / Math.PI) * Math.asin(Math.sin(phase)) * 0.6 + raw * 0.4;
+          }
+          samples[startIdx + i] += raw * env * vol;
+        }
+      }
+
+      for (let i = 0; i < numSamples; i++) {
+        const clamped = Math.max(-0.98, Math.min(0.98, samples[i]));
+        view.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
+      }
+
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return 'data:audio/wav;base64,' + btoa(bin);
+    }
+
+    const SOUND_DEFS = {
+      silence: { dur: 0.04, notes: [] },
+      cd:      { dur: 0.12, notes: [{ freq: 587, start: 0, dur: 0.10, vol: 0.72 }] },
+      start:   { dur: 0.28, notes: [{ freq: 1046, start: 0, dur: 0.24, vol: 0.85 }] },
+      cue10:   { dur: 0.40, notes: [{ freq: 880, start: 0, dur: 0.13, vol: 0.85 }, { freq: 1175, start: 0.17, dur: 0.19, vol: 0.88 }] },
+      cue20:   { dur: 0.56, notes: [{ freq: 880, start: 0, dur: 0.12, vol: 0.85 }, { freq: 1109, start: 0.15, dur: 0.12, vol: 0.85 }, { freq: 1480, start: 0.30, dur: 0.22, vol: 0.90 }] },
+      win:     { dur: 0.60, notes: [{ freq: 880, start: 0, dur: 0.13, vol: 0.85 }, { freq: 1175, start: 0.16, dur: 0.13, vol: 0.85 }, { freq: 1568, start: 0.32, dur: 0.25, vol: 0.90 }] },
+      tickL:   { dur: 0.10, notes: [{ freq: 988, start: 0, dur: 0.075, vol: 0.82, wave: 'tri' }] },
+      tickR:   { dur: 0.10, notes: [{ freq: 659, start: 0, dur: 0.075, vol: 0.78, wave: 'tri' }] },
+      restDone:{ dur: 0.44, notes: [{ freq: 988, start: 0, dur: 0.15, vol: 0.85 }, { freq: 988, start: 0.21, dur: 0.18, vol: 0.85 }] }
+    };
+
+    const SOUND_BANK = {};
+    Object.keys(SOUND_DEFS).forEach(k => {
+      SOUND_BANK[k] = buildWavDataUri(SOUND_DEFS[k].notes, SOUND_DEFS[k].dur);
+    });
+
+    function playWebAudioFallback(key) {
+      const def = SOUND_DEFS[key];
+      if (!def || !def.notes.length) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        if (!sharedAudioCtx) {
-          sharedAudioCtx = new AudioCtx();
-        }
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        const run = () => {
+          const now = sharedAudioCtx.currentTime;
+          def.notes.forEach(n => {
+            const osc = sharedAudioCtx.createOscillator();
+            const gain = sharedAudioCtx.createGain();
+            osc.type = n.wave === 'tri' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(n.freq, now + (n.start || 0));
+            gain.gain.setValueAtTime(0.001, now + (n.start || 0));
+            gain.gain.linearRampToValueAtTime((n.vol || 0.6) * 0.45, now + (n.start || 0) + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + (n.start || 0) + n.dur);
+            osc.connect(gain);
+            gain.connect(sharedAudioCtx.destination);
+            osc.start(now + (n.start || 0));
+            osc.stop(now + (n.start || 0) + n.dur + 0.02);
+          });
+        };
         if (sharedAudioCtx.state === 'suspended') {
-          sharedAudioCtx.resume().catch(() => {});
+          sharedAudioCtx.resume().then(run).catch(() => {});
+        } else {
+          run();
         }
-        return sharedAudioCtx;
+        window.__soundLog.push({ key, via: 'webaudio', t: Date.now() });
+      } catch (e) {}
+    }
+
+    function unlockAudio(playImmediateKey = null) {
+      try {
+        if ('audioSession' in navigator) {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (e) {}
+
+      // Unlock Web Audio context too (with 1-sample silent buffer for iOS Safari)
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+          const silentBuf = sharedAudioCtx.createBuffer(1, 1, 22050);
+          const silentSrc = sharedAudioCtx.createBufferSource();
+          silentSrc.buffer = silentBuf;
+          silentSrc.connect(sharedAudioCtx.destination);
+          silentSrc.start(0);
+        }
+      } catch (e) {}
+
+      // Synchronously unlock the persistent HTML5 <audio> element inside the tap gesture
+      const key = playImmediateKey || 'silence';
+      try {
+        sfxPlayer.pause();
+        if (sfxPlayer.src !== SOUND_BANK[key]) {
+          sfxPlayer.src = SOUND_BANK[key];
+        } else {
+          try { sfxPlayer.currentTime = 0; } catch (e) {}
+        }
+        const p = sfxPlayer.play();
+        sfxUnlocked = true;
+        if (playImmediateKey) {
+          window.__soundLog.push({ key: playImmediateKey, via: 'html5-gesture', t: Date.now() });
+        }
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (playImmediateKey) playWebAudioFallback(playImmediateKey);
+          });
+        }
       } catch (e) {
-        return null;
+        if (playImmediateKey) playWebAudioFallback(playImmediateKey);
       }
     }
 
-    function playTone(freq = 880, duration = 0.12, volume = 0.16, type = 'sine', delay = 0) {
-      const ctx = unlockAudio();
-      if (!ctx) return;
+    function playSound(key) {
+      if (!SOUND_BANK[key]) return;
       try {
-        const now = ctx.currentTime + delay;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(volume, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      } catch (e) {}
+        sfxPlayer.pause();
+        if (sfxPlayer.src !== SOUND_BANK[key]) {
+          sfxPlayer.src = SOUND_BANK[key];
+        } else {
+          try { sfxPlayer.currentTime = 0; } catch (e) {}
+        }
+        const p = sfxPlayer.play();
+        window.__soundLog.push({ key, via: 'html5', t: Date.now() });
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => playWebAudioFallback(key));
+        }
+      } catch (e) {
+        playWebAudioFallback(key);
+      }
+    }
+
+    function testBeepSound() {
+      unlockAudio('cue10');
+      vibratePattern(80);
+      showToast('Beep test played — check media volume!');
     }
 
     function vibratePattern(pattern) {
@@ -2352,16 +2501,20 @@
       }
     }
 
-    function speakCue(text) {
+    let pendingSpeechTimer = null;
+    function speakCue(text, delayMs = 340) {
       if (!state.military.voiceEnabled) return;
       if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'de-CH';
-        u.rate = 1.08;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
+      if (pendingSpeechTimer) clearTimeout(pendingSpeechTimer);
+      pendingSpeechTimer = setTimeout(() => {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'de-CH';
+          u.rate = 1.08;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }, delayMs);
     }
 
     async function syncWakeLock() {
@@ -2482,7 +2635,7 @@
     }
 
     function startEinbein() {
-      unlockAudio();
+      unlockAudio('cd');
       const eb = state.military.einbein;
       const now = Date.now();
       eb.running = true;
@@ -2492,8 +2645,7 @@
       eb.cue10Fired = false;
       eb.cue20Fired = false;
       eb._lastCd = 3;
-      playTone(520, 0.08, 0.14);
-      speakCue('Bereit');
+      speakCue('Bereit', 180);
       saveState(true);
       syncWakeLock();
       render();
@@ -2556,38 +2708,33 @@
       if (disp.mode === 'countdown') {
         if (eb._lastCd !== disp.countdown) {
           eb._lastCd = disp.countdown;
-          playTone(520, 0.07, 0.13);
+          playSound('cd');
         }
       } else if (disp.mode === 'running') {
         if (eb._lastCd !== 0) {
           eb._lastCd = 0;
-          playTone(980, 0.18, 0.22);
+          playSound('start');
           vibratePattern(100);
-          speakCue('Start');
+          speakCue('Start', 300);
         }
         if (disp.sec >= 10 && !eb.cue10Fired) {
           eb.cue10Fired = true;
-          playTone(880, 0.13, 0.22, 'sine', 0);
-          playTone(1100, 0.16, 0.22, 'sine', 0.16);
+          playSound('cue10');
           vibratePattern([120, 60, 120]);
-          speakCue('Augen schliessen');
+          speakCue('Augen schliessen', 420);
           saveState(true);
         }
         if (disp.sec >= 20 && !eb.cue20Fired) {
           eb.cue20Fired = true;
-          playTone(780, 0.11, 0.22, 'sine', 0);
-          playTone(1040, 0.11, 0.22, 'sine', 0.14);
-          playTone(1320, 0.20, 0.24, 'sine', 0.28);
+          playSound('cue20');
           vibratePattern([150, 60, 150, 60, 200]);
-          speakCue('Kopf in den Nacken');
+          speakCue('Kopf in den Nacken', 580);
           saveState(true);
         }
         if (disp.sec >= 60) {
-          playTone(880, 0.14, 0.22, 'sine', 0);
-          playTone(1100, 0.14, 0.22, 'sine', 0.15);
-          playTone(1320, 0.25, 0.24, 'sine', 0.30);
+          playSound('win');
           vibratePattern([200, 80, 200]);
-          speakCue('60 Sekunden, Maximum!');
+          speakCue('60 Sekunden, Maximum!', 620);
           stopEinbein(true);
           return;
         }
@@ -2665,7 +2812,7 @@
     }
 
     function startPlank() {
-      unlockAudio();
+      unlockAudio('cd');
       const pl = state.military.plank;
       const now = Date.now();
       pl.running = true;
@@ -2674,8 +2821,7 @@
       pl.elapsedMs = 0;
       pl.lastBeatSec = -1;
       pl._lastCd = 3;
-      playTone(520, 0.08, 0.14);
-      speakCue('Bereit');
+      speakCue('Bereit', 180);
       saveState(true);
       syncWakeLock();
       render();
@@ -2726,24 +2872,22 @@
       if (disp.mode === 'countdown') {
         if (pl._lastCd !== disp.countdown) {
           pl._lastCd = disp.countdown;
-          playTone(520, 0.07, 0.13);
+          playSound('cd');
         }
       } else if (disp.mode === 'running') {
         if (pl.lastBeatSec !== disp.sec) {
           const prevSec = pl.lastBeatSec;
           pl.lastBeatSec = disp.sec;
           if (state.military.metronomeSound) {
-            // Exact 60 BPM alternating tick/tock (even = Left foot lift high, odd = Right foot lift lower)
+            // Exact 60 BPM alternating tick/tock (even = Left foot high, odd = Right foot lower)
             if (disp.sec === 0) {
-              playTone(1046, 0.14, 0.22, 'triangle');
-              speakCue('Start');
+              playSound('start');
+              speakCue('Start', 300);
             } else if (disp.sec === 290) {
-              playTone(880, 0.14, 0.22, 'sine', 0);
-              playTone(1320, 0.22, 0.24, 'sine', 0.16);
-              speakCue('25 Punkte! Maximum erreicht!');
+              playSound('win');
+              speakCue('25 Punkte! Maximum erreicht!', 620);
             } else {
-              const isLeft = disp.sec % 2 === 0;
-              playTone(isLeft ? 880 : 660, 0.055, 0.18, 'triangle');
+              playSound(disp.sec % 2 === 0 ? 'tickL' : 'tickR');
             }
           }
           // Subtle pulse when crossing a new FTA point milestone
@@ -3243,8 +3387,7 @@
 
     function alertTimerDone() {
       vibratePattern([160, 80, 160]);
-      playTone(880, 0.14, 0.18, 'sine', 0);
-      playTone(880, 0.16, 0.18, 'sine', 0.18);
+      playSound('restDone');
     }
 
     function startTimer(seconds) {
@@ -3338,12 +3481,12 @@
       return `${m}:${r < 10 ? '0' : ''}${r}`;
     }
 
-    // Master high-accuracy wall-clock heartbeat (200ms) + instant foreground resync
+    // Master high-accuracy wall-clock heartbeat (50ms for crisp 60 BPM) + instant foreground resync
     setInterval(() => {
       tickRestTimer();
       tickEinbein();
       tickPlank();
-    }, 200);
+    }, 50);
 
     function resyncAllTimers() {
       tickRestTimer();
@@ -3681,9 +3824,12 @@
                 <h3 class="trainer-title">Einbeinstand Trainer</h3>
                 <div class="trainer-sub">10s Eyes Closed → 20s Head in Neck → 60s Max/Leg</div>
               </div>
-              <button class="toggle-pill ${mil.voiceEnabled ? 'on' : ''}" onclick="toggleMilVoice()">
-                ${mil.voiceEnabled ? 'Voice ON' : 'Beep Only'}
-              </button>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="toggle-pill" onclick="testBeepSound()" aria-label="Test beep sound">Test Beep</button>
+                <button class="toggle-pill ${mil.voiceEnabled ? 'on' : ''}" onclick="toggleMilVoice()">
+                  ${mil.voiceEnabled ? 'Voice ON' : 'Beep Only'}
+                </button>
+              </div>
             </div>
 
             <div class="leg-switch">
@@ -3752,9 +3898,12 @@
                 <h3 class="trainer-title">Rumpfkrafttest (60 BPM Plank)</h3>
                 <div class="trainer-sub">Exact 1.0s alternating straight-leg lifts (2–5 cm)</div>
               </div>
-              <button class="toggle-pill ${mil.metronomeSound ? 'on' : ''}" onclick="toggleMilMetronomeSound()">
-                ${mil.metronomeSound ? '60 BPM ON' : 'Muted'}
-              </button>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="toggle-pill" onclick="testBeepSound()" aria-label="Test beep sound">Test Beep</button>
+                <button class="toggle-pill ${mil.metronomeSound ? 'on' : ''}" onclick="toggleMilMetronomeSound()">
+                  ${mil.metronomeSound ? '60 BPM ON' : 'Muted'}
+                </button>
+              </div>
             </div>
 
             <div class="big-clock-wrap ${pl.running ? 'phase-eyes' : ''}">
