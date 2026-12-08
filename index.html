@@ -2135,7 +2135,6 @@
       return {
         subTab: 'einbein', // 'einbein' | 'plank' | 'prep' | 'score'
         testDate: '2027-01-06',
-        voiceEnabled: true,
         metronomeSound: true,
         scores: {
           jump: '',       // meters e.g. 2.50
@@ -2501,22 +2500,6 @@
       }
     }
 
-    let pendingSpeechTimer = null;
-    function speakCue(text, delayMs = 340) {
-      if (!state.military.voiceEnabled) return;
-      if (!('speechSynthesis' in window)) return;
-      if (pendingSpeechTimer) clearTimeout(pendingSpeechTimer);
-      pendingSpeechTimer = setTimeout(() => {
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'de-CH';
-          u.rate = 1.08;
-          window.speechSynthesis.speak(u);
-        } catch (e) {}
-      }, delayMs);
-    }
-
     async function syncWakeLock() {
       const needsWake = state.military.einbein.running || state.military.plank.running;
       if (!('wakeLock' in navigator)) return;
@@ -2645,7 +2628,6 @@
       eb.cue10Fired = false;
       eb.cue20Fired = false;
       eb._lastCd = 3;
-      speakCue('Bereit', 180);
       saveState(true);
       syncWakeLock();
       render();
@@ -2715,26 +2697,22 @@
           eb._lastCd = 0;
           playSound('start');
           vibratePattern(100);
-          speakCue('Start', 300);
         }
         if (disp.sec >= 10 && !eb.cue10Fired) {
           eb.cue10Fired = true;
           playSound('cue10');
           vibratePattern([120, 60, 120]);
-          speakCue('Augen schliessen', 420);
           saveState(true);
         }
         if (disp.sec >= 20 && !eb.cue20Fired) {
           eb.cue20Fired = true;
           playSound('cue20');
           vibratePattern([150, 60, 150, 60, 200]);
-          speakCue('Kopf in den Nacken', 580);
           saveState(true);
         }
         if (disp.sec >= 60) {
           playSound('win');
           vibratePattern([200, 80, 200]);
-          speakCue('60 Sekunden, Maximum!', 620);
           stopEinbein(true);
           return;
         }
@@ -2821,7 +2799,6 @@
       pl.elapsedMs = 0;
       pl.lastBeatSec = -1;
       pl._lastCd = 3;
-      speakCue('Bereit', 180);
       saveState(true);
       syncWakeLock();
       render();
@@ -2882,10 +2859,8 @@
             // Exact 60 BPM alternating tick/tock (even = Left foot high, odd = Right foot lower)
             if (disp.sec === 0) {
               playSound('start');
-              speakCue('Start', 300);
             } else if (disp.sec === 290) {
               playSound('win');
-              speakCue('25 Punkte! Maximum erreicht!', 620);
             } else {
               playSound(disp.sec % 2 === 0 ? 'tickL' : 'tickR');
             }
@@ -2948,12 +2923,6 @@
     function switchMilSubTab(sub) {
       state.military.subTab = sub;
       saveState(true);
-      render();
-    }
-
-    function toggleMilVoice() {
-      state.military.voiceEnabled = !state.military.voiceEnabled;
-      saveState();
       render();
     }
 
@@ -3824,12 +3793,7 @@
                 <h3 class="trainer-title">Einbeinstand Trainer</h3>
                 <div class="trainer-sub">10s Eyes Closed → 20s Head in Neck → 60s Max/Leg</div>
               </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="toggle-pill" onclick="testBeepSound()" aria-label="Test beep sound">Test Beep</button>
-                <button class="toggle-pill ${mil.voiceEnabled ? 'on' : ''}" onclick="toggleMilVoice()">
-                  ${mil.voiceEnabled ? 'Voice ON' : 'Beep Only'}
-                </button>
-              </div>
+              <button class="toggle-pill" onclick="testBeepSound()" aria-label="Test beep sound">Test Beep</button>
             </div>
 
             <div class="leg-switch">

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'push-pull-logger-v6';
+const CACHE_NAME = 'push-pull-logger-v7';
 const ASSETS = [
   './',
   './index.html',
