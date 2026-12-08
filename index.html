@@ -433,6 +433,220 @@
       gap: 10px;
     }
 
+    /* =========================================================================
+       2B-2. VISUAL 7-DAY DAILY PLANNER (Pull → Push → Rest + High-Freq RS CNS)
+       ========================================================================= */
+    .plan-card {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .plan-card.day-rest {
+      border-color: var(--amber-border);
+      background:
+        radial-gradient(110% 80% at 100% 0%, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0) 60%),
+        var(--card);
+    }
+
+    .plan-card.day-pull {
+      border-color: var(--indigo-border);
+      background:
+        radial-gradient(110% 80% at 100% 0%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0) 60%),
+        var(--card);
+    }
+
+    .plan-card.day-push {
+      border-color: var(--emerald-border);
+      background:
+        radial-gradient(110% 80% at 100% 0%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 60%),
+        var(--card);
+    }
+
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .day-cell {
+      padding: 7px 2px 6px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: border-color 0.14s, background 0.14s, transform 0.1s;
+    }
+
+    .day-cell:active {
+      transform: scale(0.95);
+    }
+
+    .day-cell.selected {
+      background: var(--elevated);
+      border-color: #f4f4f5;
+    }
+
+    .day-cell-wd {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .day-cell.is-today .day-cell-wd {
+      color: #ffffff;
+    }
+
+    .day-cell-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 4px;
+      border-radius: 5px;
+      letter-spacing: 0.01em;
+    }
+
+    .day-cell-tag.pull {
+      background: var(--indigo-bg);
+      color: var(--indigo-bright);
+    }
+
+    .day-cell-tag.push {
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+    }
+
+    .day-cell-tag.rest {
+      background: rgba(161, 161, 170, 0.16);
+      color: #d4d4d8;
+    }
+
+    .day-cell-tag.test {
+      background: var(--amber);
+      color: #1c1917;
+    }
+
+    .day-cell-rs {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .plan-detail {
+      background: rgba(9, 9, 11, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+
+    .plan-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .plan-detail-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .plan-detail-date {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .plan-section-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin: 8px 0 5px;
+    }
+
+    .plan-gym-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .plan-rs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .plan-rs-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .plan-rs-item small {
+      color: var(--text-muted);
+      font-size: 10.5px;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .plan-go-chip {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+      border: 1px solid var(--amber-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .plan-go-chip.push {
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+      border-color: var(--emerald-border);
+    }
+
+    .plan-go-chip.pull {
+      background: var(--indigo-bg);
+      color: var(--indigo-bright);
+      border-color: var(--indigo-border);
+    }
+
     .split-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -1965,55 +2179,55 @@
       ]
     };
 
-    // High-ROI, Easy-to-Do 1-Month CNS & Body Prep Program for Swiss Army FTA
+    // High-ROI, Easy-to-Do, High-Frequency CNS Prep Program (Zero Muscle Damage!)
     const MILITARY_PREP_GROUPS = [
       {
         id: 'cns_power',
-        title: 'Explosive Power (Jump & Medball)',
-        freq: '3× / week • Do FIRST when fresh',
+        title: 'Explosive CNS Power (Jump & Medball)',
+        freq: '5–6× / wk • Short, Zero Failure',
         exercises: [
           {
             id: 'mil_broad_jump',
             name: 'Standing Broad Jumps (Standweitsprung)',
-            rx: '4 × 3 jumps • 2 min full rest',
-            cue: 'Swing arms hard back → explode forward-up, tuck knees in the air, land leaning forward so you never fall back on your butt.'
+            rx: '3 × 3 crisp jumps • 2 min full rest (Pull + Rest days)',
+            cue: 'Pure CNS speed — never to fatigue! Swing arms hard back → explode forward-up, tuck knees in the air, land leaning forward.'
           },
           {
             id: 'mil_medball_wall',
             name: 'Seated Wall Ball Throws (Medizinballstoss)',
-            rx: '4 × 4 throws • 2 min rest',
-            cue: 'Sit on a bench with butt & upper back flat against a wall. Push a 2 kg medball (or basketball / light explosive chest press if no ball) upward at ~45° without your back leaving the wall.'
+            rx: '3–4 × 3–4 crisp throws • Before Push day',
+            cue: 'Sit on a bench with butt & upper back flat against a wall. Push a 2 kg medball (or basketball / light explosive chest press) upward at ~45° without your back leaving the wall.'
           },
           {
             id: 'mil_plyo_pushup',
             name: 'Explosive / Clapping Push-Ups',
-            rx: '3 × 5 reps • 2 min rest',
-            cue: 'Zero equipment. Drop fast and push off the floor explosively (clap or lift hands). Stop before you slow down — pure CNS throwing speed.'
+            rx: '3 × 4–5 fast reps • Stop before slowing down',
+            cue: 'Zero equipment & zero muscle soreness. Primes chest/triceps CNS before Push day or on Rest days.'
           },
           {
             id: 'mil_jump_squats',
             name: 'Explosive Jump Squats',
-            rx: '3 × 5 reps • 2 min rest',
-            cue: 'Squat halfway down and jump straight up as high as you can, land softly and reset each rep. Builds pure leg springiness for the broad jump.'
+            rx: '3 × 4 crisp jumps • Full reset each rep',
+            cue: 'Drop halfway down and jump straight up as high as you can, land softly. Low volume = max neural pop, zero leg soreness.'
           }
         ]
       },
       {
         id: 'vestibular',
         title: 'Balance & Inner Ear (Einbeinstand)',
-        freq: 'DAILY • 5 min • Zero fatigue',
+        freq: 'EVERY DAY • 5 min • Zero fatigue',
         exercises: [
           {
             id: 'mil_einbein_sim',
             name: 'Official FTA Einbeinstand (Left + Right)',
-            rx: '2–3 rounds/day using Einbein tab',
-            cue: 'Barefoot or flat shoes, standing knee slightly bent, other foot tucked behind knee, hands clasped behind back. Follow the 10s & 20s beeps.'
+            rx: '2–3 rounds EVERY DAY using Einbein tab',
+            cue: 'Daily CNS wiring! Barefoot or flat shoes, standing knee slightly bent, other foot behind knee, hands behind back. Follow 10s & 20s beeps.'
           },
           {
             id: 'mil_head_nods',
             name: 'Eyes-Closed Head-Tilt Practice',
-            rx: '2 × 20s / leg',
-            cue: 'Stand on one leg with eyes closed and slowly tilt your head back & forward again. Trains your inner ear so the 20s head-tilt doesn’t knock you over.'
+            rx: '2 × 20s / leg (daily warm-up)',
+            cue: 'Stand on one leg with eyes closed and slowly tilt your head back & forward again. Trains your inner ear for the 20s head-tilt.'
           },
           {
             id: 'mil_ankle_turns',
@@ -2026,50 +2240,50 @@
       {
         id: 'core_iso',
         title: 'Core Endurance (Rumpfkrafttest Plank)',
-        freq: '4× / week • After power work',
+        freq: '5–6× / wk • Sub-Max + PB on Rest',
         exercises: [
           {
             id: 'mil_plank_60',
             name: 'FTA 60 BPM Alternating-Leg Plank',
-            rx: '2 sets using the Plank 60 tab',
-            cue: 'Forearm plank, knees straight, lift each foot only 2–5 cm on every beep (higher wastes energy). Squeeze glutes so your lower back never sags.'
+            rx: 'Pull/Push: 1 crisp sub-max set • Rest Day: 1 long PB push',
+            cue: 'Forearm plank, knees straight, lift each foot only 2–5 cm on every beep. High frequency builds isometric endurance fast without muscle damage.'
           },
           {
             id: 'mil_rkc_plank',
             name: 'Max-Tension Hard Plank (30s)',
-            rx: '3 × 30s • 90s rest',
-            cue: 'Regular forearm plank, squeeze abs, glutes & thighs as hard as possible while pulling elbows toward toes. Makes the normal FTA plank feel way lighter.'
+            rx: '2–3 × 30s • 90s rest',
+            cue: 'Regular forearm plank, squeeze abs, glutes & thighs at 100% effort while pulling elbows toward toes. Makes the real FTA plank feel way lighter.'
           },
           {
             id: 'mil_hollow',
             name: 'Hollow Body Hold',
-            rx: '3 × 35s • 60s rest',
-            cue: 'Lie on your back, press your lower back flat into the floor, lift shoulders & straight legs slightly off the ground. Bulletproofs your core for minute 3+.'
+            rx: '2–3 × 35s • 60s rest',
+            cue: 'Lie on your back, press your lower back flat into the floor, lift shoulders & straight legs slightly off the ground.'
           }
         ]
       },
       {
         id: 'aerobic_shuttle',
         title: 'Cardio & 20m Shuttle (Ausdauerlauf)',
-        freq: '3× / week',
+        freq: 'Every Rest Day (2–3× / wk)',
         exercises: [
           {
             id: 'mil_4x4',
-            name: '4×4 min Hard Run Intervals',
+            name: '4×4 min Hard Run Intervals (Rest Day A)',
             rx: '4 × 4 min hard + 3 min easy walk/jog',
-            cue: 'Run hard enough you can’t talk (~85–90% effort), then walk/jog 3 min to recover. Proven #1 way to boost VO2max & Beep Test score in 4 weeks.'
+            cue: 'Run hard enough you can’t talk (~85–90% effort), then walk/jog 3 min to recover. Proven #1 way to boost VO2max & Beep Test in 4 weeks.'
           },
           {
             id: 'mil_shuttles',
-            name: '20m Shuttle Turn Practice',
+            name: '20m Shuttle Turn Practice (Rest Day B)',
             rx: '2 × 6 min back-and-forth',
-            cue: 'Mark ~20 steps (20m) outside or in a gym. Touch the line and alternate which leg pushes off each turn so one thigh doesn’t burn out early.'
+            cue: 'Mark ~20 steps (20m) outside or in a gym. Touch the line and alternate which leg pushes off each turn so one thigh doesn’t burn out.'
           },
           {
             id: 'mil_z2',
-            name: 'Easy 30 min Jog (Base Cardio)',
-            rx: '1× / week • Conversational pace',
-            cue: 'Comfortable pace where you can still talk in short sentences. Builds stamina and speeds up recovery without wrecking your legs.'
+            name: 'Easy 25–30 min Jog (Optional Bonus)',
+            rx: 'Conversational pace',
+            cue: 'Comfortable pace where you can still speak in short sentences. Boosts recovery without taxing your CNS.'
           }
         ]
       }
@@ -2185,6 +2399,9 @@
         autoTimer: true,
         defaultRest: 90,
         hideInstallTip: false,
+        // 3-day rolling cycle: ['pull', 'push', 'rest'] — anchored so Tue 2026-12-08 = Rest (idx 2)
+        cycleAnchor: { date: '2026-12-08', idx: 2 },
+        selectedPlanOffset: 0,
         // Persistent wall-clock rest timer (survives app close / screen lock)
         restTimer: {
           total: 90,
@@ -2223,6 +2440,8 @@
         const merged = {
           ...def,
           ...parsed,
+          cycleAnchor: parsed.cycleAnchor || def.cycleAnchor,
+          selectedPlanOffset: 0,
           restTimer: {
             ...def.restTimer,
             ...(parsed.restTimer || {})
@@ -2588,6 +2807,197 @@
         }
       }
       return null;
+    }
+
+    // 3-Day Rolling Cycle: Pull -> Push -> Rest (Dec 8, 2026 = Rest)
+    const SPLIT_CYCLE = ['pull', 'push', 'rest'];
+
+    function toLocalIso(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDateWithOffset(offsetDays) {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+    }
+
+    function getDailyPlan(offsetDays = 0) {
+      const target = getDateWithOffset(offsetDays);
+      const iso = toLocalIso(target);
+      const anchor = state.cycleAnchor || { date: '2026-12-08', idx: 2 };
+      const [ay, am, ad] = anchor.date.split('-').map(Number);
+      const anchorDate = new Date(ay, am - 1, ad);
+      const diffDays = Math.round((target - anchorDate) / 86400000);
+      const cycleIdx = (((anchor.idx + diffDays) % 3) + 3) % 3;
+      const cycleType = SPLIT_CYCLE[cycleIdx]; // 'pull' | 'push' | 'rest'
+      const restRotation = Math.abs(Math.floor((anchor.idx + diffDays) / 3)) % 2; // 0 = 4x4, 1 = 20m Shuttles
+
+      const weekday = target.toLocaleDateString('de-CH', { weekday: 'short' }).replace('.', '');
+      const dateLabel = target.toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      // Automatic RS Test & CNS Taper dates (Jan 1 – Jan 7, 2027)
+      if (iso === '2027-01-06' || iso === '2027-01-07') {
+        return {
+          offsetDays, iso, weekday, dateLabel,
+          type: 'test', tag: 'RS!', title: 'RS TEST DAY (FTA)',
+          gymLabel: 'No Gym — Test Day!', gymAction: null,
+          rsItems: [
+            { title: 'Warm-up + 2 crisp Broad Jumps', sub: 'Activate CNS before the test — stay loose', action: null },
+            { title: 'All 5 Official FTA Disciplines', sub: 'Jump • 2kg Medball • Einbein • 60 BPM Plank • 20m Run', action: 'score', actionLabel: 'FTA Pts' }
+          ]
+        };
+      }
+
+      if (iso === '2027-01-04' || iso === '2027-01-05') {
+        return {
+          offsetDays, iso, weekday, dateLabel,
+          type: 'rest', tag: 'PEAK', title: 'Peak CNS Rest (Taper)',
+          gymLabel: 'Full Rest — Carbs, Hydration & Sleep', gymAction: null,
+          rsItems: [
+            { title: 'Light Einbeinstand Only (3 min)', sub: '1–2 easy rounds to stay sharp, zero fatigue', action: 'einbein', actionLabel: 'Einbein' }
+          ]
+        };
+      }
+
+      const isTaper = iso >= '2027-01-01' && iso <= '2027-01-03';
+
+      if (cycleType === 'pull') {
+        return {
+          offsetDays, iso, weekday, dateLabel,
+          type: 'pull', tag: 'PULL',
+          title: isTaper ? 'Pull Day (Taper -50%)' : 'Pull Day + RS CNS',
+          gymLabel: isTaper ? 'Pull Day • Half volume, crisp reps (no failure)' : 'Pull Day • 15 working sets (Back, Biceps, Forearms)',
+          gymAction: 'pull',
+          rsItems: [
+            { title: 'Einbeinstand (2 rounds L+R)', sub: 'Daily 5 min — 10s eyes closed → 20s head back', action: 'einbein', actionLabel: 'Timer' },
+            { title: 'Broad Jumps + Jump Squats (3×3)', sub: 'Do FRESH before Pull — pure CNS pop, zero soreness', action: 'prep', actionLabel: 'Drills' },
+            { title: '60 BPM Plank (1–2 crisp sets)', sub: 'Sub-max (~75%) after Pull — stop before shaking', action: 'plank', actionLabel: 'Plank 60' }
+          ]
+        };
+      }
+
+      if (cycleType === 'push') {
+        return {
+          offsetDays, iso, weekday, dateLabel,
+          type: 'push', tag: 'PUSH',
+          title: isTaper ? 'Push Day (Taper -50%)' : 'Push Day + RS CNS',
+          gymLabel: isTaper ? 'Push Day • Half volume, crisp reps (no failure)' : 'Push Day • 15 working sets (Delts, Chest, Triceps, Core)',
+          gymAction: 'push',
+          rsItems: [
+            { title: 'Einbeinstand (2 rounds L+R)', sub: 'Daily 5 min + eyes-closed head-tilt drill', action: 'einbein', actionLabel: 'Timer' },
+            { title: 'Wall Throws / Clapping Push-Ups (3×4)', sub: 'Do FRESH before Push — primes CNS pressing speed', action: 'prep', actionLabel: 'Drills' },
+            { title: '60 BPM Plank (1 crisp set)', sub: 'Keep daily isometric neural drive without soreness', action: 'plank', actionLabel: 'Plank 60' }
+          ]
+        };
+      }
+
+      // REST DAY (No Gym + High-Frequency RS CNS & Cardio)
+      const cardioItem = isTaper
+        ? { title: 'Short 10 min Shakeout Jog + 4 Strides', sub: 'Taper: keep legs snappy, zero fatigue', action: 'prep', actionLabel: 'Drills' }
+        : (restRotation === 0
+          ? { title: '4×4 min Hard Run Intervals', sub: '85–90% effort + 3 min walk/jog — best VO2max booster', action: 'prep', actionLabel: 'Drills' }
+          : { title: '20m Shuttle Turns (2×6 min)', sub: 'Alternate plant leg on each 20m line turn', action: 'prep', actionLabel: 'Drills' });
+
+      return {
+        offsetDays, iso, weekday, dateLabel,
+        type: 'rest', tag: 'REST',
+        title: isTaper ? 'Rest Day (Taper)' : 'Rest Day + RS CNS',
+        gymLabel: 'Rest Day — No Gym Lifting (Full Recovery)',
+        gymAction: null,
+        rsItems: [
+          { title: 'Einbeinstand (2–3 rounds L+R)', sub: 'Fresh CNS — push for 100s combined (25 pts)', action: 'einbein', actionLabel: 'Timer' },
+          { title: '60 BPM Plank PB Push + Hard Plank', sub: '1× long set toward 3:10–4:50 + 2×30s max tension', action: 'plank', actionLabel: 'Plank 60' },
+          cardioItem,
+          { title: 'Optional: 2×3 Crisp Broad Jumps', sub: 'Before cardio — 2 min CNS grease-the-groove, zero soreness', action: 'prep', actionLabel: 'Drills' }
+        ]
+      };
+    }
+
+    function selectPlanDay(offset) {
+      state.selectedPlanOffset = offset;
+      render();
+    }
+
+    function shiftCycleToday() {
+      const todayPlan = getDailyPlan(0);
+      const curIdx = SPLIT_CYCLE.indexOf(todayPlan.type);
+      const nextIdx = curIdx >= 0 ? (curIdx + 1) % 3 : 2;
+      state.cycleAnchor = { date: toLocalIso(new Date()), idx: nextIdx };
+      state.selectedPlanOffset = 0;
+      saveState();
+      render();
+      showToast(`Today set to ${SPLIT_CYCLE[nextIdx].toUpperCase()} (Pull → Push → Rest)`);
+    }
+
+    function openMilSub(sub) {
+      state.activeTab = 'military';
+      state.military.subTab = sub;
+      saveState(true);
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderDailyPlanCard() {
+      const selOffset = Number.isFinite(state.selectedPlanOffset) ? state.selectedPlanOffset : 0;
+      const days = Array.from({ length: 7 }, (_, i) => getDailyPlan(i));
+      const active = days[selOffset] || days[0];
+      const todayLabel = active.offsetDays === 0 ? 'HEUTE' : (active.offsetDays === 1 ? 'MORGEN' : active.dateLabel.toUpperCase());
+
+      const stripHtml = days.map(d => `
+        <button class="day-cell ${d.offsetDays === selOffset ? 'selected' : ''} ${d.offsetDays === 0 ? 'is-today' : ''}" onclick="selectPlanDay(${d.offsetDays})">
+          <span class="day-cell-wd">${d.offsetDays === 0 ? 'Now' : esc(d.weekday)}</span>
+          <span class="day-cell-tag ${d.type}">${d.tag}</span>
+          <span class="day-cell-rs"></span>
+        </button>
+      `).join('');
+
+      return `
+        <section class="plan-card day-${active.type}">
+          <div class="plan-top">
+            <div>
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-dim);">
+                Tagesplan • Pull → Push → Rest + RS CNS
+              </div>
+            </div>
+            <button class="toggle-pill" style="padding:4px 8px;font-size:10.5px;" onclick="shiftCycleToday()" title="Shift today's cycle day">
+              Shift Today ↻
+            </button>
+          </div>
+
+          <div class="day-strip">
+            ${stripHtml}
+          </div>
+
+          <div class="plan-detail">
+            <div class="plan-detail-head">
+              <h2 class="plan-detail-title">${esc(active.title)}</h2>
+              <span class="plan-detail-date">${todayLabel} • ${esc(active.dateLabel)}</span>
+            </div>
+
+            <div class="plan-section-label">Gym Split</div>
+            <div class="plan-gym-row">
+              <span>${esc(active.gymLabel)}</span>
+              ${active.gymAction ? `<button class="plan-go-chip ${active.gymAction}" onclick="switchTab('${active.gymAction}')">Start →</button>` : '<span style="font-size:10.5px;font-weight:800;color:var(--text-dim);">RECOVERY</span>'}
+            </div>
+
+            <div class="plan-section-label">RS Prep (High-Freq CNS • Short, Zero Soreness)</div>
+            <div class="plan-rs-list">
+              ${active.rsItems.map(item => `
+                <div class="plan-rs-item">
+                  <div>
+                    <strong>${esc(item.title)}</strong>
+                    <small>${esc(item.sub)}</small>
+                  </div>
+                  ${item.action ? `<button class="plan-go-chip" onclick="openMilSub('${item.action}')">${esc(item.actionLabel)} →</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
     }
 
     /*************************************************************************
@@ -3559,6 +3969,28 @@
       const daysToRS = getDaysUntilRS();
       const fta = getFTAScoreSummary();
 
+      const resumeDay = pushProg.started ? 'push' : (pullProg.started ? 'pull' : null);
+      const resumeProg = resumeDay ? getDayProgress(resumeDay) : null;
+      const resumePct = resumeProg && resumeProg.total > 0 ? Math.round((resumeProg.done / resumeProg.total) * 100) : 0;
+
+      const resumeHtml = resumeDay ? `
+        <section class="hero-card ${resumeDay === 'pull' ? 'pull-theme' : ''}" style="padding:14px 15px;">
+          <div class="hero-eyebrow" style="margin-bottom:6px;"><span class="live-dot"></span> Workout In Progress</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <h2 class="hero-title" style="font-size:20px;">${DAY_INFO[resumeDay].title}</h2>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${resumeProg.done} / ${resumeProg.total} sets done (${resumePct}%)</div>
+            </div>
+            <button class="btn-primary" style="padding:10px 14px;" onclick="switchTab('${resumeDay}')">Resume →</button>
+          </div>
+          <div class="progress-track" style="margin-top:10px;">
+            <div class="progress-fill" style="width:${resumePct}%"></div>
+          </div>
+        </section>
+      ` : '';
+
+      const dailyPlanHtml = renderDailyPlanCard();
+
       const rsBannerHtml = `
         <button class="rs-home-banner" onclick="switchTab('military')">
           <div>
@@ -3566,51 +3998,15 @@
               <span class="day-badge military">RS Test • Jan 6–7</span>
               <span style="font-size:11px;font-weight:800;color:var(--amber-bright);">${daysToRS}d left</span>
             </div>
-            <div style="font-size:14px;font-weight:800;color:#fff;margin-top:5px;">Military Training (FTA Prep)</div>
+            <div style="font-size:14px;font-weight:800;color:#fff;margin-top:5px;">RS Timers &amp; FTA Scoreboard</div>
             <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
-              Einbeinstand • 60 BPM Plank • CNS Plan ${fta.total > 0 ? `• ${fta.total}/125 pts` : ''}
+              Einbeinstand • 60 BPM Plank ${fta.total > 0 ? `• ${fta.total}/125 pts` : '• 0/125 pts'}
             </div>
           </div>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber-bright)" stroke-width="2.4">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
-      `;
-
-      const heroHtml = `
-        <section class="hero-card ${recDay === 'pull' ? 'pull-theme' : ''}">
-          <div class="hero-eyebrow">
-            ${rec.inProgress ? '<span class="live-dot"></span> In Progress' : (state.history.length > 0 ? 'Up Next • Recommended' : 'Ready to Train')}
-          </div>
-          <h2 class="hero-title">${recInfo.title}</h2>
-          <p class="hero-sub">${recInfo.short}</p>
-
-          <div class="hero-meta-row">
-            <span class="hero-chip">${ROUTINES[recDay].length} exercises</span>
-            <span class="hero-chip">${recProg.total} working sets</span>
-            ${recUpCount > 0 ? `<span class="hero-chip up">↑ ${recUpCount} ready to up kg</span>` : ''}
-          </div>
-
-          ${rec.inProgress ? `
-            <div class="hero-progress-wrap">
-              <div class="hero-progress-label">
-                <span>Session progress</span>
-                <span>${recProg.done} / ${recProg.total} sets (${recPct}%)</span>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width:${recPct}%"></div>
-              </div>
-            </div>
-          ` : ''}
-
-          <button class="hero-cta" onclick="switchTab('${recDay}')">
-            <span>${rec.inProgress ? `Resume ${recInfo.title}` : `Start ${recInfo.title}`}</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </button>
-        </section>
       `;
 
       const splitHtml = `
@@ -3733,8 +4129,9 @@
 
       return `
         <div class="home-stack">
+          ${resumeHtml}
+          ${dailyPlanHtml}
           ${rsBannerHtml}
-          ${heroHtml}
           ${splitHtml}
           ${statsHtml}
           ${readyUpHtml}
@@ -3917,17 +4314,19 @@
         const pct = totalPrep > 0 ? Math.round((donePrep / totalPrep) * 100) : 0;
 
         bodyHtml = `
+          ${renderDailyPlanCard()}
+
           <div class="summary-strip" style="margin-bottom:0;">
             <div class="summary-row">
-              <span>Today's RS Prep Checklist</span>
+              <span>Today's RS Drills Checklist</span>
               <span style="color:var(--amber-bright);">${donePrep} / ${totalPrep} drills</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill amber" style="width:${pct}%"></div>
             </div>
             <div class="rir-legend">
-              <span><strong>Rule:</strong> Do CNS power work FRESH (never fatigued)</span>
-              <span><strong>Einbein:</strong> Daily!</span>
+              <span><strong>High-Freq CNS:</strong> Short, explosive, zero failure</span>
+              <span><strong>Einbein:</strong> Every day!</span>
             </div>
           </div>
 
@@ -3956,19 +4355,6 @@
               }).join('')}
             </section>
           `).join('')}
-
-          <div class="home-panel">
-            <h3 style="margin:0 0 8px;font-size:14px;font-weight:800;color:#fff;">Simple Weekly Split (Push/Pull + RS)</h3>
-            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.65;">
-              <div><strong style="color:#fff;">Mon:</strong> Push Day + Explosive Jumps/Push-Ups (first) + Einbein</div>
-              <div><strong style="color:#fff;">Tue:</strong> 4×4 Run Intervals + 60 BPM Plank &amp; Core + Einbein</div>
-              <div><strong style="color:#fff;">Wed:</strong> Pull Day + 5 min Einbeinstand</div>
-              <div><strong style="color:#fff;">Thu:</strong> 20m Shuttle Turns + 60 BPM Plank &amp; Core + Einbein</div>
-              <div><strong style="color:#fff;">Fri:</strong> Push Day + Broad Jumps / Wall Throws (first) + Einbein</div>
-              <div><strong style="color:#fff;">Sat:</strong> Easy 30 min Jog + Plank + Einbeinstand</div>
-              <div><strong style="color:#fff;">Sun:</strong> Full Rest (optional 3 min Einbeinstand)</div>
-            </div>
-          </div>
 
           <div class="home-panel">
             <h3 style="margin:0 0 10px;font-size:14px;font-weight:800;color:#fff;">4-Week CNS Peaking &amp; Taper Roadmap</h3>
